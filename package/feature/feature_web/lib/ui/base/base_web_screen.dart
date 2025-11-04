@@ -1,0 +1,321 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:common_base/screen/base_screen.dart';
+import 'package:common_resource/strings/messages.dart';
+import 'package:common_resource/strings/urls.dart';
+import 'package:common_ui/dialog/common_alert_dialog.dart';
+import 'package:common_util/app_config.dart';
+import 'package:common_util/base_log.dart';
+import 'package:common_util/common_toast.dart';
+import 'package:common_util/handler/web_screen_handler.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+
+abstract class BaseWebScreen extends BaseScreen {
+  const BaseWebScreen({super.key, super.data, super.callback, this.handler});
+
+  final Function(WebScreenHandler)? handler;
+}
+
+abstract class BaseWebScreenState<T extends BaseWebScreen>
+    extends BaseScreenState<T>
+    implements WebScreenHandler {
+  var initOnPageFinished = false;
+  dynamic data = null;
+
+  late final URLRequest initialUrlRequest;
+  late InAppWebViewController _controller;
+  late InAppWebViewController popupWebViewController;
+
+  InAppWebView get _inAppWebView => InAppWebView(
+    windowId: windowId,
+    initialUrlRequest: initialUrlRequest,
+    onWebViewCreated: (controller) => onWebViewCreated(controller),
+    onLoadStart: (_, uri) => onLoadStart(uri),
+    onLoadStop: (_, uri) => onLoadStop(uri),
+    onProgressChanged: (_, percent) => onProgressChanged(percent),
+    onLoadResourceWithCustomScheme: (_, request) =>
+        onLoadResourceWithCustomScheme(request),
+    shouldOverrideUrlLoading: (_, action) => shouldOverrideUrlLoading(action),
+    onReceivedHttpError: (_, request, response) =>
+        onReceivedHttpError(request, response),
+    onReceivedHttpAuthRequest: (_, challenge) =>
+        onReceivedHttpAuthRequest(challenge),
+    onJsAlert: (_, request) => onJsAlert(request),
+    onJsConfirm: (_, request) => onJsConfirm(request),
+    onDownloadStartRequest: (_, request) => onDownloadStartRequest(request),
+    onUpdateVisitedHistory: (_, uri, isReload) =>
+        onUpdateVisitedHistory(uri, isReload),
+    onConsoleMessage: (_, message) => onConsoleMessage(message),
+    onCreateWindow: (_, action) => onCreateWindow(action),
+  );
+
+  InAppWebView get inAppWebView => _inAppWebView;
+
+  Map<String, String> headers = {};
+
+  @override
+  void initScreen() {
+    if (widget.handler != null) {
+      widget.handler!(this);
+    }
+    data = widget.data;
+
+    initWebScreen();
+
+    setInitialUrlRequest();
+  }
+
+  @override
+  void disposeScreen() {
+    disposeWebScreen();
+  }
+
+  @override
+  void sendBridge({required dynamic data, bool isPostMessage = true}) {
+    _evaluateJavascript(data.toString(), isPostMessage);
+  }
+
+  @override
+  Future<void> onBackPressed() async {
+    // FIXME Bridge
+    // sendBridge(
+    //   data: BridgeData(
+    //     key: SendBridgeKey.onBackPress.key,
+    //   ).toJson(),
+    // );
+
+    // FIXME WebView Controller
+    if (await _controller.canGoBack() &&
+        await _controller.getUrl() != AppConfig.mainUrl) {
+      _controller.goBack();
+    } else {
+      checkFinishApp((result) {
+        if (!result) {
+          CommonToast.makeToast(suggestBackPressed);
+        }
+      });
+    }
+  }
+
+  void initWebScreen();
+
+  InAppWebViewSettings get _inAppWebViewSettings => InAppWebViewSettings(
+    /*** Common ***/
+    // javascript
+    javaScriptEnabled: true,
+    // window.open()
+    javaScriptCanOpenWindowsAutomatically: true,
+    // 자동 미디어 재생
+    mediaPlaybackRequiresUserGesture: false,
+    // url 로드 전 앱에서 처리 가능
+    useShouldOverrideUrlLoading: true,
+    // 다운로드 시작 이벤트
+    useOnDownloadStart: true,
+    // 줌 기능
+    supportZoom: false,
+    // 세로 스크롤바
+    verticalScrollBarEnabled: true,
+    // 가로 스크롤바
+    horizontalScrollBarEnabled: true,
+    // DOM 저장소
+    domStorageEnabled: true,
+    // 웹뷰 로드 시 캐시 삭제
+    clearCache: false,
+    // 캐시, 저장소 사용
+    incognito: false,
+    // 서트파티 쿠키 허용
+    thirdPartyCookiesEnabled: true,
+    // 텍스트 선택 기준 설정
+    selectionGranularity: SelectionGranularity.DYNAMIC,
+    // 새창 열기 허용
+    supportMultipleWindows: true,
+    // Scheme 요청 가로채기
+    // resourceCustomSchemes: ['intent'],
+    /*** Android ***/
+    // file:// 경로에서 다른 file:// 접근
+    allowFileAccessFromFileURLs: true,
+    // file:// 경로에서 http(s) 접근
+    allowUniversalAccessFromFileURLs: true,
+    // 줌 컨트롤 ui 사용
+    builtInZoomControls: false,
+    // 줌 컨트롤 화면에 표시
+    displayZoomControls: false,
+    // web SQL DB
+    databaseEnabled: true,
+    // 앱과 웹뷰 간 쿠키 공유
+    sharedCookiesEnabled: true,
+    // https에서 http 자원 로드 여부
+    mixedContentMode: MixedContentMode.MIXED_CONTENT_ALWAYS_ALLOW,
+    // 하이브리드 컴포지션
+    useHybridComposition: true,
+    /*** iOS ***/
+    // 미디어가 전체 화면이 아닌 인라인으로 재생
+    allowsInlineMediaPlayback: true,
+    // 스와이프로 이동
+    allowsBackForwardNavigationGestures: true,
+    // long touch 링크 미리보기
+    allowsLinkPreview: true,
+    // 웹 콘텐츠를 모바일/데스크탑 선택
+    preferredContentMode: UserPreferredContentMode.MOBILE,
+    // 피싱 등 악성 사이트 경고 표시
+    isFraudulentWebsiteWarningEnabled: true,
+    // 웹 페이지 점진적 렌더링
+    suppressesIncrementalRendering: false,
+    // Safari Technology Preview debugging
+    isInspectable: true,
+  );
+
+  void disposeWebScreen() {}
+
+  void setInitialUrlRequest();
+
+  int? get windowId => null;
+
+  void onWebViewCreated(InAppWebViewController controller) async {
+    BaseLog.debugLog('onWebViewCreated: $controller');
+    final defaultUA = await controller.evaluateJavascript(
+      source: 'navigator.userAgent',
+    );
+    _controller = controller
+      ..setSettings(
+        settings: _inAppWebViewSettings
+          ..userAgent =
+              '$defaultUA/'
+              'version=${AppConfig.packageInfo.versionName}/'
+              'os=${AppConfig.os}/'
+              '$suffix',
+      );
+    _controller.addJavaScriptHandler(
+      handlerName: 'WebViewFlutterChannel',
+      callback: (args) => addJavaScriptHandlerCallback(args.first),
+    );
+  }
+
+  Future<dynamic> addJavaScriptHandlerCallback(dynamic data) async {
+    BaseLog.debugLog('addJavaScriptHandlerCallback: $data');
+  }
+
+  void onLoadStart(WebUri? uri) {
+    BaseLog.debugLog('onLoadStart: ${uri?.path}');
+  }
+
+  void onProgressChanged(int percent) {
+    BaseLog.debugLog('onProgressChanged: $percent');
+  }
+
+  void onLoadStop(WebUri? uri) {
+    BaseLog.debugLog('onLoadStop: ${uri?.path}');
+  }
+
+  Future<CustomSchemeResponse?> onLoadResourceWithCustomScheme(
+    WebResourceRequest request,
+  ) async {
+    BaseLog.debugLog('onLoadResourceWithCustomScheme: ${request.url}');
+    return null;
+  }
+
+  Future<NavigationActionPolicy?> shouldOverrideUrlLoading(
+    NavigationAction action,
+  ) async {
+    BaseLog.debugLog('shouldOverrideUrlLoading: ${action.request}');
+    return NavigationActionPolicy.ALLOW;
+  }
+
+  void onReceivedHttpError(
+    WebResourceRequest request,
+    WebResourceResponse response,
+  ) {
+    BaseLog.debugLog(
+      'onReceivedHttpError: request: ${request.url}, response: ${response.data}',
+    );
+  }
+
+  Future<HttpAuthResponse?> onReceivedHttpAuthRequest(
+    URLAuthenticationChallenge challenge,
+  ) async {
+    BaseLog.debugLog('onReceivedHttpAuthRequest: ${challenge.protectionSpace}');
+    return null;
+  }
+
+  Future<JsAlertResponse?> onJsAlert(JsAlertRequest request) async {
+    BaseLog.debugLog('onJsAlert: ${request.message}');
+    return null;
+  }
+
+  Future<JsConfirmResponse?> onJsConfirm(JsConfirmRequest request) async {
+    BaseLog.debugLog('onJsConfirm: ${request.message}');
+    return JsConfirmResponse();
+  }
+
+  void onDownloadStartRequest(DownloadStartRequest request) {
+    BaseLog.debugLog('onDownloadStartRequest: ${request.url}');
+  }
+
+  void onUpdateVisitedHistory(WebUri? uri, bool? isReload) {
+    BaseLog.debugLog('onUpdateVisitedHistory: ${uri?.path}');
+  }
+
+  void onConsoleMessage(ConsoleMessage message) {
+    BaseLog.debugLog('onConsoleMessage: ${message.message}');
+  }
+
+  Future<bool?> onCreateWindow(CreateWindowAction action) async {
+    BaseLog.debugLog('onCreateWindow: ${action.request.url}');
+    return true;
+  }
+
+  void loadUrl(String url) {
+    try {
+      _controller.loadUrl(urlRequest: getUrlRequest(url));
+    } catch (e) {
+      BaseLog.debugLog('loadUrl: $e');
+    }
+  }
+
+  Future<void> get stopLoading async => await _controller.stopLoading();
+
+  Future<String?> get getHtml async => await _controller.getHtml();
+
+  void _evaluateJavascript(String data, bool isPostMessage) {
+    final javaScript = isPostMessage ? 'postMessage("$data")' : data;
+    BaseLog.debugLog('_evaluateJavascript: $javaScript');
+    _controller
+        .evaluateJavascript(source: javaScript)
+        .whenComplete(() {
+          BaseLog.debugLog('_evaluateJavascript.whenComplete');
+        })
+        .onError((e, s) {
+          BaseLog.debugLog('_evaluateJavascript.onError: $e');
+        });
+  }
+
+  Future<CallAsyncJavaScriptResult?> callAsyncJavascript(
+    String functionBody,
+  ) async => await _controller.callAsyncJavaScript(functionBody: functionBody);
+
+  URLRequest getUrlRequest(
+    String url, {
+    Map<String, String>? headers,
+    String? method,
+    Uint8List? body,
+  }) => URLRequest(
+    url: WebUri.uri((Uri.parse(url))),
+    method: method,
+    body: body,
+    headers: headers,
+  );
+
+  Future<void> showErrorDialog(String? error) async {
+    showAlertDialog(dialog: CommonAlertDialog(content: error ?? commonError));
+  }
+
+  String? extractValueByLabel(String html, String label) {
+    final regex = RegExp(
+      '<td>\\s*${RegExp.escape(label)}\\s*<\\/td>\\s*<td>([^<]*)<\\/td>',
+      caseSensitive: false,
+    );
+    final match = regex.firstMatch(html);
+    return match?.group(1)?.trim();
+  }
+}

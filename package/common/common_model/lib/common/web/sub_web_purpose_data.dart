@@ -1,0 +1,1 @@
+enum SubWebPurposeData { niceOauth, common }

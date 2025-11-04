@@ -1,0 +1,89 @@
+import 'package:common_base/screen/base_screen.dart';
+import 'package:common_model/common/router/router_data.dart';
+import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit.dart';
+import 'package:core_data/usecase/social/share/cubit/share_cubit.dart';
+import 'package:core_data/usecase/social/sign/bloc/sign_bloc.dart';
+import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc.dart';
+import 'package:core_data/usecase/util/image/bloc/image_bloc.dart';
+import 'package:core_data/usecase/util/network/bloc/network_bloc.dart';
+import 'package:core_data/usecase/util/network/bloc/network_bloc_event.dart';
+import 'package:baseline/ui/splash/bloc/splash_bloc.dart';
+import 'package:baseline/ui/splash/splash_screen.dart';
+import 'package:feature_server/ui/view/server_view.dart';
+import 'package:feature_web/ui/cubit/main_web/main_web_cubit.dart';
+import 'package:feature_web/ui/main_web_screen.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+
+class RouterUtil {
+  static final _rootKey = GlobalKey<NavigatorState>();
+  static final _containerKey = GlobalKey<NavigatorState>();
+  static final _baseScreenKey = GlobalKey<BaseScreenState>();
+
+  static GoRouter router = GoRouter(
+    navigatorKey: _rootKey,
+    routes: [
+      GoRoute(
+        path: RouterData.splash.path,
+        builder: (_, __) {
+          return MultiBlocProvider(
+            providers: [BlocProvider(create: (_) => GetIt.I<SplashBloc>())],
+            child: SplashScreen(),
+          );
+        },
+      ),
+      ShellRoute(
+        navigatorKey: _containerKey,
+        builder: (_, __, child) {
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (_, __) async {
+              await _baseScreenKey.currentState?.onBackPressed();
+            },
+            child: Stack(
+              children: [
+                child,
+                Positioned(
+                  right: 50,
+                  top: 0,
+                  child: MultiBlocProvider(
+                    providers: [
+                      BlocProvider(
+                        create: (_) =>
+                            GetIt.I<NetworkBloc>()..add(NetworkObserveEvent()),
+                      ),
+                    ],
+                    child: ServerView(),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+        routes: [
+          GoRoute(
+            path: RouterData.mainWeb.path,
+            pageBuilder: (_, __) => CustomTransitionPage(
+              child: MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => GetIt.I<MainWebCubit>()),
+                  BlocProvider(create: (_) => GetIt.I<SignBloc>()),
+                  BlocProvider(create: (_) => GetIt.I<ImageBloc>()),
+                  BlocProvider(create: (_) => GetIt.I<FileDownloadBloc>()),
+                  BlocProvider(create: (_) => GetIt.I<OpenMapCubit>()),
+                  BlocProvider(create: (_) => GetIt.I<ShareCubit>()),
+                ],
+                child: MainWebScreen(key: _baseScreenKey),
+              ),
+              transitionsBuilder: (_, animation, __, child) =>
+                  FadeTransition(opacity: animation, child: child),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
