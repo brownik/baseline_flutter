@@ -1,0 +1,17 @@
+name: common_resource
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints:
+
+flutter:
+  assets:
+    - assets/images/
+
+resolution: workspace

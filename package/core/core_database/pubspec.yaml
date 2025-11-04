@@ -1,0 +1,21 @@
+name: core_database
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  common_model:
+    path: ../../common/common_model/
+
+  get_it:
+  injectable:
+
+dev_dependencies:
+  flutter_lints:
+  injectable_generator:
+  build_runner:
+
+resolution: workspace

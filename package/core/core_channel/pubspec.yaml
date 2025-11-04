@@ -1,0 +1,24 @@
+name: core_channel
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  common_model:
+    path: ../../common/common_model/
+
+  common_util:
+    path: ../../common/common_util/
+
+  get_it:
+  injectable:
+
+dev_dependencies:
+  flutter_lints:
+  injectable_generator:
+  build_runner:
+
+resolution: workspace

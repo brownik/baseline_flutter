@@ -1,0 +1,38 @@
+name: core_data
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  common_base:
+    path: ../../common/common_base/
+
+  common_model:
+    path: ../../common/common_model/
+
+  common_resource:
+    path: ../../common/common_resource/
+
+  common_util:
+    path: ../../common/common_util/
+
+  core_channel:
+    path: ../core_channel/
+
+  core_network:
+    path: ../core_network/
+
+  flutter_bloc:
+  equatable:
+  get_it:
+  injectable:
+
+dev_dependencies:
+  flutter_lints:
+  injectable_generator:
+  build_runner:
+
+resolution: workspace

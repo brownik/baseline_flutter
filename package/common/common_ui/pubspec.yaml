@@ -1,0 +1,25 @@
+name: common_ui
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  common_base:
+    path: ../common_base/
+
+  common_model:
+    path: ../common_model/
+
+  common_resource:
+    path: ../common_resource/
+
+  common_util:
+    path: ../common_util/
+
+dev_dependencies:
+  flutter_lints:
+
+resolution: workspace

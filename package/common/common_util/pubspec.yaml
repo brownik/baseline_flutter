@@ -1,0 +1,30 @@
+name: common_util
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  common_model:
+    path: ../common_model/
+
+  common_resource:
+    path: ../common_resource/
+
+  flutter_bloc:
+  app_links:
+  url_launcher:
+  image_picker:
+  fluttertoast:
+  geolocator:
+
+dev_dependencies:
+  flutter_lints:
+
+flutter:
+  assets:
+    - ../common_resource/assets/
+
+resolution: workspace
