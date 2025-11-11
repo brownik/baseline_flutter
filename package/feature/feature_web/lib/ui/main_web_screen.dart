@@ -84,8 +84,6 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   void initWebScreen() {
     setRotatable(false);
 
-    headers['isApp'] = 'Y';
-
     _mainWebCubit = context.read<MainWebCubit>();
     _permissionBloc = context.read<PermissionCubit>();
     _appLinkBloc = context.read<AppLinkBloc>();

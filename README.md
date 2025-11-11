@@ -261,11 +261,6 @@ git commit
 1. [BASELINE_USAGE_GUIDE.md](./BASELINE_USAGE_GUIDE.md) 참고
 2. 팀 리드에게 문의
 3. GitLab Issue 등록
-
-## 📄 라이선스
-
-사내 프로젝트 - 비공개
-
 ---
 
 **최종 수정**: 2025-11-04
