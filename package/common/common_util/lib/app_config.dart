@@ -22,10 +22,8 @@ class AppConfig {
 
   // // FIXME 서버 확인
   static Map<String, String> serverList = {
-    'baseServer': 'https://maeuli.com/',
-    'devServer141': 'https://dev.nubiz.co.kr:11141/',
-    'devServer152': 'https://dev.nubiz.co.kr:11152/',
-    'devServer153': 'https://dev.nubiz.co.kr:11153/',
+    'baseServer': '',
+    'devServer': '',
   };
 
   static String currentServerName = 'baseServer';
