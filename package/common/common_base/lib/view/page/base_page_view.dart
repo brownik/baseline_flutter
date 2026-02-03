@@ -22,29 +22,27 @@ abstract class BasePageView<T> extends BaseView {
   });
 }
 
-abstract class BasePageViewState<T> extends BaseViewState<BasePageView> {
+abstract class BasePageViewState<T, W extends BasePageView<T>>
+    extends BaseViewState<W> {
   late final List<T> itemList;
 
   @override
   void initView() {
     super.initView();
-    itemList = widget.itemList as List<T>;
+    itemList = widget.itemList;
   }
 
   Widget itemBuilder(BuildContext context, int index);
 
   @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return PageView.builder(
-      controller: widget.controller,
-      scrollDirection: widget.scrollDirection,
-      itemCount: itemList.length,
-      allowImplicitScrolling: widget.allowImplicitScrolling,
-      pageSnapping: widget.pageSnapping,
-      physics: widget.physics,
-      onPageChanged: widget.onPageChanged,
-      itemBuilder: (context, index) => itemBuilder(context, index),
-    );
-  }
+  Widget childWidget(BuildContext context) => PageView.builder(
+    controller: widget.controller,
+    scrollDirection: widget.scrollDirection,
+    itemCount: itemList.length,
+    allowImplicitScrolling: widget.allowImplicitScrolling,
+    pageSnapping: widget.pageSnapping,
+    physics: widget.physics,
+    onPageChanged: widget.onPageChanged,
+    itemBuilder: (context, index) => itemBuilder(context, index),
+  );
 }

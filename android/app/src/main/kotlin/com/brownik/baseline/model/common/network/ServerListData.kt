@@ -6,5 +6,5 @@ import com.brownik.baseline.model.BaseSerializable
 @Serializable
 data class ServerListData(
     var baseServer: String = "",
-    var devServer: String = "",
+    var devServer: Map<String, String>,
 ) : BaseSerializable

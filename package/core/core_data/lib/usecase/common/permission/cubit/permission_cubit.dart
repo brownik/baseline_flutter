@@ -14,32 +14,33 @@ class PermissionCubit extends BaseCubit<PermissionCubitState> {
   final RequestPermissionUseCase _requestPermissionUseCase;
   final OpenSettingsUseCase _openSettingsUseCase;
 
-  PermissionCubit(
-    this._requestPermissionUseCase,
-    this._openSettingsUseCase,
-  ) : super(PermissionInitialState()) {}
+  PermissionCubit(this._requestPermissionUseCase, this._openSettingsUseCase)
+    : super(PermissionInitialState());
 
   Future<ResultPermissionData?> requestPermission(
-      List<String> permissionNames) async {
+    List<String> permissionNames,
+  ) async {
     emit(PermissionRequestState());
-    final result = await _requestPermissionUseCase.invoke(permissionNames).then(
+    final result = await _requestPermissionUseCase
+        .invoke(permissionNames)
+        .then(
           (result) => switch (result) {
-            Success<ResultPermissionData>(:final data) => data.granted
-                ? PermissionGrantedState(
-                    resultData: ResultPermissionData(
-                      granted: true,
-                    ),
-                  )
-                : (data.deniedList.isNotNullOrEmpty
-                    ? PermissionDeniedState(
-                        resultData: ResultPermissionData(
-                          granted: false,
-                          deniedList: data.deniedList,
-                        ),
-                      )
-                    : PermissionErrorState(error: errorPermissionResult)),
-            Error<ResultPermissionData>(:final error) =>
-              PermissionErrorState(error: error),
+            Success<ResultPermissionData>(:final data) =>
+              data.granted
+                  ? PermissionGrantedState(
+                      resultData: ResultPermissionData(granted: true),
+                    )
+                  : (data.deniedList.isNotNullOrEmpty
+                        ? PermissionDeniedState(
+                            resultData: ResultPermissionData(
+                              granted: false,
+                              deniedList: data.deniedList,
+                            ),
+                          )
+                        : PermissionErrorState(error: errorPermissionResult)),
+            Error<ResultPermissionData>(:final error) => PermissionErrorState(
+              error: error,
+            ),
             _ => PermissionErrorState(error: commonError),
           },
         );

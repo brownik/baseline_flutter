@@ -12,12 +12,8 @@ class OpenMapSuccessState extends OpenMapCubitState {}
 class OpenMapErrorState extends OpenMapCubitState {
   final String error;
 
-  OpenMapErrorState({
-    this.error = commonError,
-  });
+  OpenMapErrorState({this.error = commonError});
 
   @override
-  List<Object?> get props => [
-        error,
-      ];
+  List<Object?> get props => [error];
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:restart_app/restart_app.dart';
 
+import 'dialog/base_dialog.dart';
+
 abstract class BaseView extends StatefulWidget {
-  const BaseView({
-    super.key,
-  });
+  const BaseView({super.key});
 }
 
 abstract class BaseViewState<T extends BaseView> extends State<T>
@@ -23,6 +23,13 @@ abstract class BaseViewState<T extends BaseView> extends State<T>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    bindDependencies();
+  }
+
+  @override
   void dispose() {
     super.dispose();
     disposeView();
@@ -33,6 +40,8 @@ abstract class BaseViewState<T extends BaseView> extends State<T>
   void disposeView() {}
 
   void onAddPostFrameCallback(Duration duration) {}
+
+  void bindDependencies();
 
   @override
   Widget build(BuildContext context) {
@@ -51,4 +60,27 @@ abstract class BaseViewState<T extends BaseView> extends State<T>
   Widget childWidget(BuildContext context);
 
   get restartApp => Restart.restartApp();
+
+  Future<void> showAlertDialog({
+    required BaseDialog dialog,
+    bool barrierDismissible = false,
+  }) async {
+    return showDialog(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (context) => dialog,
+    );
+  }
+
+  Future<bool> showConfirmDialog({
+    required BaseDialog dialog,
+    bool barrierDismissible = false,
+  }) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (context) => dialog,
+    );
+    return result ?? false;
+  }
 }

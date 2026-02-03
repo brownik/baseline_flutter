@@ -7,14 +7,10 @@ import 'package:injectable/injectable.dart';
 class GetTokenUseCase {
   final FirebaseRepository _repository;
 
-  GetTokenUseCase(
-    this._repository,
-  );
+  GetTokenUseCase(this._repository);
 
   Future<ResultState> invoke() async {
-    final sendData = ChannelSendData(
-      key: 'getToken',
-    );
+    final sendData = ChannelSendData(key: 'getToken');
     return await _repository.getToken(sendData);
   }
 }

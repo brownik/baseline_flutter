@@ -63,15 +63,18 @@ class NetworkBloc extends BaseBloc<NetworkBlocEvent, NetworkBlocState> {
     NetworkRemoveEvent event,
     Emitter<NetworkBlocState> emit,
   ) async {
-    await _unRegisterNetworkUseCase.invoke().then((result) {
-      switch (result) {
-        case Success():
-        case Error():
-        default:
-      }
-    }).onError((e, s) {
-      BaseLog.debugLog('NetworkBloc._removeNetworkEvent: $e');
-    });
+    await _unRegisterNetworkUseCase
+        .invoke()
+        .then((result) {
+          switch (result) {
+            case Success():
+            case Error():
+            default:
+          }
+        })
+        .onError((e, s) {
+          BaseLog.debugLog('NetworkBloc._removeNetworkEvent: $e');
+        });
   }
 
   Future<void> _checkNetworkEvent(

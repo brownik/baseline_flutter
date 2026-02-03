@@ -10,17 +10,11 @@ import 'open_map_cubit_state.dart';
 class OpenMapCubit extends BaseCubit<OpenMapCubitState> {
   final OpenMapUseCase _openMapUseCase;
 
-  OpenMapCubit(
-    this._openMapUseCase,
-  ) : super(OpenMapInitialState());
+  OpenMapCubit(this._openMapUseCase) : super(OpenMapInitialState());
 
-  Future<void> requireOpenMap(
-    SocialType type,
-    String lat,
-    String lng,
-  ) async {
+  Future<void> requireOpenMap(Map<String, dynamic> data) async {
     emit(TryOpenMapState());
-    final result = await _openMapUseCase.invoke(type, lat, lng);
+    final result = await _openMapUseCase.invoke(data);
     if (result is Success) {
       emit(OpenMapSuccessState());
     } else if (result is Error) {

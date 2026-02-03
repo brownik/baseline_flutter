@@ -1,0 +1,38 @@
+name: feature_image_viewer
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  common_base:
+    path: ../../common/common_base/
+
+  common_model:
+    path: ../../common/common_model/
+
+  common_resource:
+    path: ../../common/common_resource/
+
+  common_ui:
+    path: ../../common/common_ui/
+
+  common_util:
+    path: ../../common/common_util/
+
+  core_data:
+    path: ../../core/core_data/
+
+  equatable:
+  flutter_bloc:
+  get_it:
+  injectable:
+
+dev_dependencies:
+  flutter_lints:
+  injectable_generator:
+  build_runner:
+
+resolution: workspace

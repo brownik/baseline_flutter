@@ -15,27 +15,17 @@ class PreferencesGetSuccessState extends PreferencesCubitState {
   final String key;
   final PreferencesData data;
 
-  PreferencesGetSuccessState({
-    required this.key,
-    required this.data,
-  });
+  PreferencesGetSuccessState({required this.key, required this.data});
 
   @override
-  List<Object?> get props => [
-        key,
-        data,
-      ];
+  List<Object?> get props => [key, data];
 }
 
 class PreferencesErrorState extends PreferencesCubitState {
   final String error;
 
-  PreferencesErrorState({
-    this.error = '',
-  });
+  PreferencesErrorState({this.error = ''});
 
   @override
-  List<Object?> get props => [
-        error,
-      ];
+  List<Object?> get props => [error];
 }

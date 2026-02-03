@@ -9,23 +9,10 @@ import '../../../repository/social/social_repository.dart';
 class OpenMapUseCase {
   final SocialRepository _repository;
 
-  OpenMapUseCase(
-    this._repository,
-  );
+  OpenMapUseCase(this._repository);
 
-  Future<ResultState> invoke(
-    SocialType type,
-    String lat,
-    String lng,
-  ) async {
-    final sendData = ChannelSendData(
-      key: 'openMap',
-      data: {
-        'type': type.name,
-        'lat': lat,
-        'lng': lng,
-      },
-    );
+  Future<ResultState> invoke(Map<String, dynamic> data) async {
+    final sendData = ChannelSendData(key: 'openMap', data: data);
     return _repository.openMap(sendData);
   }
 }

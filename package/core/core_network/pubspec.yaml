@@ -10,6 +10,9 @@ dependencies:
   common_model:
     path: ../../common/common_model/
 
+  common_resource:
+    path: ../../common/common_resource/
+
   common_util:
     path: ../../common/common_util/
 

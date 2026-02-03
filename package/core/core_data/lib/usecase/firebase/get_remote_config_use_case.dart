@@ -8,9 +8,7 @@ import 'package:injectable/injectable.dart';
 class GetRemoteConfigUseCase {
   final FirebaseRepository _repository;
 
-  GetRemoteConfigUseCase(
-    this._repository,
-  );
+  GetRemoteConfigUseCase(this._repository);
 
   Future<ResultState> invoke<T>(String key) async {
     final sendData = ChannelSendData(

@@ -30,6 +30,9 @@ class _CommonTextButtonState extends BaseViewState<CommonTextButton> {
   late ButtonStyle buttonStyle;
 
   @override
+  void bindDependencies() {}
+
+  @override
   void initView() {
     textStyle = widget.onPressed == null
         ? TextStyle(
@@ -44,13 +47,13 @@ class _CommonTextButtonState extends BaseViewState<CommonTextButton> {
 
   @override
   Widget childWidget(BuildContext context) => TextButton(
-        onPressed: widget.onPressed,
-        child: CommonText(
-          widget.buttonText ?? '',
-          fontSize: widget.fontSize ?? 16,
-          backgroundColor: widget.backgroundColor ?? Colors.transparent,
-          fontWeight: widget.fontWeight ?? FontWeight.normal,
-          color: widget.color,
-        ),
-      );
+    onPressed: widget.onPressed,
+    child: CommonText(
+      widget.buttonText ?? '',
+      fontSize: widget.fontSize ?? 16,
+      backgroundColor: widget.backgroundColor ?? Colors.transparent,
+      fontWeight: widget.fontWeight ?? FontWeight.normal,
+      color: widget.color,
+    ),
+  );
 }

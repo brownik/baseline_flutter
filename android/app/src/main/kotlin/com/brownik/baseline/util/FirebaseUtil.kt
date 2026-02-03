@@ -10,6 +10,7 @@ import com.brownik.baseline.model.firebase.MessagingTokenData
 import com.brownik.baseline.util.extension.decodeFromString
 import com.brownik.baseline.util.listener.ChannelListener
 import com.brownik.baseline.R
+import kotlin.onSuccess
 
 object FirebaseUtil {
 

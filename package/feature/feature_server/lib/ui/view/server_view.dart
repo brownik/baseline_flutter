@@ -27,7 +27,10 @@ class _ServerViewState extends BaseViewState<ServerView> {
   late NetworkBloc _networkBloc;
 
   @override
-  void initView() {
+  void initView() {}
+
+  @override
+  void bindDependencies() {
     _preferencesCubit = context.read<PreferencesCubit>();
     _permissionCubit = context.read<PermissionCubit>();
     _networkBloc = context.read<NetworkBloc>();
@@ -36,7 +39,7 @@ class _ServerViewState extends BaseViewState<ServerView> {
   @override
   Widget childWidget(BuildContext context) =>
       BlocBuilder<NetworkBloc, NetworkBlocState>(
-        buildWhen: (previous, current) => current != NetworkCheckState ,
+        buildWhen: (previous, current) => current != NetworkCheckState,
         builder: (_, state) {
           Widget view = SizedBox.shrink();
           if (state is NetworkCheckState) {

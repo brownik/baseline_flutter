@@ -22,11 +22,6 @@ class _CommonDropdownButtonState
     extends BaseDropdownButtonState<String, CommonDropdownButton> {
   @override
   List<BaseDropdownItem<String>> get items => widget.data
-      .map(
-        (e) => CommonDropdownItem(
-          value: e,
-          child: CommonText(e),
-        ),
-      )
+      .map((e) => CommonDropdownItem(value: e, child: CommonText(e)))
       .toList();
 }

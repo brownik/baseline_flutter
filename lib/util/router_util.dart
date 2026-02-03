@@ -1,14 +1,17 @@
 import 'package:common_base/screen/base_screen.dart';
 import 'package:common_model/common/router/router_data.dart';
+import 'package:common_model/util/image_viewer/image_viewer_data.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit.dart';
 import 'package:core_data/usecase/social/share/cubit/share_cubit.dart';
-import 'package:core_data/usecase/social/sign/bloc/sign_bloc.dart';
+import 'package:core_data/usecase/social/sign/cubit/sign_cubit.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc.dart';
-import 'package:core_data/usecase/util/image/bloc/image_bloc.dart';
+import 'package:core_data/usecase/util/image/cubit/image_cubit.dart';
 import 'package:core_data/usecase/util/network/bloc/network_bloc.dart';
 import 'package:core_data/usecase/util/network/bloc/network_bloc_event.dart';
 import 'package:baseline/ui/splash/bloc/splash_bloc.dart';
 import 'package:baseline/ui/splash/splash_screen.dart';
+import 'package:feature_image_viewer/cubit/image_viewer_cubit.dart';
+import 'package:feature_image_viewer/image_viewer_screen.dart';
 import 'package:feature_server/ui/view/server_view.dart';
 import 'package:feature_web/ui/cubit/main_web/main_web_cubit.dart';
 import 'package:feature_web/ui/main_web_screen.dart';
@@ -70,8 +73,8 @@ class RouterUtil {
               child: MultiBlocProvider(
                 providers: [
                   BlocProvider(create: (_) => GetIt.I<MainWebCubit>()),
-                  BlocProvider(create: (_) => GetIt.I<SignBloc>()),
-                  BlocProvider(create: (_) => GetIt.I<ImageBloc>()),
+                  BlocProvider(create: (_) => GetIt.I<SignCubit>()),
+                  BlocProvider(create: (_) => GetIt.I<ImageCubit>()),
                   BlocProvider(create: (_) => GetIt.I<FileDownloadBloc>()),
                   BlocProvider(create: (_) => GetIt.I<OpenMapCubit>()),
                   BlocProvider(create: (_) => GetIt.I<ShareCubit>()),
@@ -81,6 +84,26 @@ class RouterUtil {
               transitionsBuilder: (_, animation, __, child) =>
                   FadeTransition(opacity: animation, child: child),
             ),
+          ),
+          GoRoute(
+            path: RouterData.imageViewer.path,
+            pageBuilder: (_, state) {
+              final itemList = state.extra as ImageViewerData;
+              return CustomTransitionPage(
+                child: MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => GetIt.I<FileDownloadBloc>()),
+                    BlocProvider(
+                      create: (_) =>
+                      GetIt.I<ImageViewerCubit>()..setItemList(itemList),
+                    ),
+                  ],
+                  child: ImageViewerScreen(),
+                ),
+                transitionsBuilder: (_, animation, __, child) =>
+                    FadeTransition(opacity: animation, child: child),
+              );
+            },
           ),
         ],
       ),

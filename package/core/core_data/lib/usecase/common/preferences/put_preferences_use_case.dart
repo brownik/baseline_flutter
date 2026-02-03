@@ -8,18 +8,12 @@ import 'package:injectable/injectable.dart';
 class PutPreferencesUseCase {
   final CommonRepository _repository;
 
-  PutPreferencesUseCase(
-    this._repository,
-  );
+  PutPreferencesUseCase(this._repository);
 
-  Future<ResultState> invoke<T>(
-    String key,
-    T value,
-  ) async {
+  Future<ResultState> invoke<T>(String key, T value) async {
     final sendData = ChannelSendData(
       key: 'putPreferences',
-      data: PreferencesData(key: key, value: value)
-          .toJson(),
+      data: PreferencesData(key: key, value: value).toJson(),
     );
     return await _repository.putPreferences(sendData);
   }

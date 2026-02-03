@@ -10,27 +10,22 @@ import 'package:injectable/injectable.dart';
 class RequestPermissionUseCase {
   final CommonRepository _repository;
 
-  RequestPermissionUseCase(
-    this._repository,
-  );
+  RequestPermissionUseCase(this._repository);
 
   Future<ResultState<ResultPermissionData>> invoke(
-      List<String> permissionNames) async {
+    List<String> permissionNames,
+  ) async {
     final sendData = ChannelSendData(
       key: 'requestPermission',
-      data: RequestPermissionData(
-        permissionNames: permissionNames,
-      ).toJson(),
+      data: RequestPermissionData(permissionNames: permissionNames).toJson(),
     );
-    return await _repository.requestPermission(sendData).then(
-      (result) {
-        if (result is Success) {
-          final resultData = ResultPermissionData.fromJson(result.data);
-          return ResultState<ResultPermissionData>.Success(resultData);
-        } else {
-          return ResultState<ResultPermissionData>.Error(errorPermissionResult);
-        }
-      },
-    );
+    return await _repository.requestPermission(sendData).then((result) {
+      if (result is Success) {
+        final resultData = ResultPermissionData.fromJson(result.data);
+        return ResultState<ResultPermissionData>.Success(resultData);
+      } else {
+        return ResultState<ResultPermissionData>.Error(errorPermissionResult);
+      }
+    });
   }
 }

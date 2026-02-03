@@ -24,8 +24,8 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   dynamic data = null;
 
   late final URLRequest initialUrlRequest;
-  late InAppWebViewController _controller;
-  late InAppWebViewController popupWebViewController;
+  InAppWebViewController? _controller;
+  InAppWebViewController? popupWebViewController;
 
   InAppWebView get _inAppWebView => InAppWebView(
     windowId: windowId,
@@ -78,6 +78,8 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   @override
   Future<void> onBackPressed() async {
+    if (_controller == null) return;
+
     // FIXME Bridge
     // sendBridge(
     //   data: BridgeData(
@@ -86,9 +88,9 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     // );
 
     // FIXME WebView Controller
-    if (await _controller.canGoBack() &&
-        await _controller.getUrl() != AppConfig.mainUrl) {
-      _controller.goBack();
+    if (await _controller!.canGoBack() &&
+        await _controller?.getUrl() != AppConfig.mainUrl) {
+      _controller?.goBack();
     } else {
       checkFinishApp((result) {
         if (!result) {
@@ -173,7 +175,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   int? get windowId => null;
 
   void onWebViewCreated(InAppWebViewController controller) async {
-    BaseLog.debugLog('onWebViewCreated: $controller');
+    BaseLog.debugLog('onWebViewCreated: ${controller.platform}');
     final defaultUA = await controller.evaluateJavascript(
       source: 'navigator.userAgent',
     );
@@ -186,7 +188,10 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
               'os=${AppConfig.os}/'
               '$suffix',
       );
-    _controller.addJavaScriptHandler(
+    BaseLog.debugLog(
+      'onWebViewCreated.userAgent: ${(await _controller?.getSettings())?.userAgent}',
+    );
+    _controller?.addJavaScriptHandler(
       handlerName: 'WebViewFlutterChannel',
       callback: (args) => addJavaScriptHandlerCallback(args.first),
     );
@@ -267,21 +272,23 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   void loadUrl(String url) {
     try {
-      _controller.loadUrl(urlRequest: getUrlRequest(url));
+      _controller?.loadUrl(urlRequest: getUrlRequest(url));
     } catch (e) {
       BaseLog.debugLog('loadUrl: $e');
     }
   }
 
-  Future<void> get stopLoading async => await _controller.stopLoading();
+  Future<void> get reload async => await _controller?.reload();
 
-  Future<String?> get getHtml async => await _controller.getHtml();
+  Future<void> get stopLoading async => await _controller?.stopLoading();
+
+  Future<String?> get getHtml async => await _controller?.getHtml();
 
   void _evaluateJavascript(String data, bool isPostMessage) {
     final javaScript = isPostMessage ? 'postMessage("$data")' : data;
     BaseLog.debugLog('_evaluateJavascript: $javaScript');
     _controller
-        .evaluateJavascript(source: javaScript)
+        ?.evaluateJavascript(source: javaScript)
         .whenComplete(() {
           BaseLog.debugLog('_evaluateJavascript.whenComplete');
         })
@@ -292,7 +299,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   Future<CallAsyncJavaScriptResult?> callAsyncJavascript(
     String functionBody,
-  ) async => await _controller.callAsyncJavaScript(functionBody: functionBody);
+  ) async => await _controller?.callAsyncJavaScript(functionBody: functionBody);
 
   URLRequest getUrlRequest(
     String url, {

@@ -1,6 +1,4 @@
 // common
-import 'dart:io';
-
 const String cancel = '취소';
 const String confirm = '확인';
 const String alarm = '알림';
@@ -16,6 +14,13 @@ const String requireUpdateContent = '해당 기능을 사용하기 위해\n앱�
 
 // error
 const String commonError = '알 수 없는 오류가 발생했습니다.\n잠시 후 다시 시도해주세요.';
+const String authError = '인증 오류가 발생했습니다.';
+const String quotaExceededError = '사용량을 초과했습니다.';
+const String clientUnspecifiedError = '클라이언트 오류가 발생했습니다.';
+const String reverseGeocodingError = '주소 정보를 불러오는 중 오류가 발생했습니다.';
+const String forwardGeocodingError = '위치 정보를 불러오는 중 오류가 발생했습니다.';
+const String faultAddressError = '잘못된 주소 정보입니다.';
+const String outBoundsError = '지도 영역을 벗어났습니다.';
 
 // splash
 const String checkInitialApp = '앱을 초기화 합니다.';
@@ -32,23 +37,14 @@ const String errorInitialApp = '앱 초기화 중 오류가 발생했습니다.\
 // permission
 const String suggestPermissionGrant = '서비스 이용 알림';
 const String errorPermissionResult = '권한 요청 처리 중 에러가 발생했습니다.';
-
-// String suggestPermissionSetting(String permission) => Platform.isAndroid
-//     ? '1. \'설정\' 버튼을 눌러주세요.\n'
-//         '2. \'권한\'을(를) 눌러주세요.\n'
-//         '3. \'$permission\'을(를) 눌러주세요.\n'
-//         '4. \'허용\'을 선택한 뒤 앱으로 돌아와 주세요.'
-//     : '1. \'설정\'버튼을 눌러주세요.\n'
-//         '2. \'$permission\'을(를) 선택해주세요.\n'
-//         '3. \'허용\' 상태로 변경해주세요.\n'
-//         '3. 앱으로 돌아와 주세요.';
+const String cancelPermissionResult = '권한 허용 요청을 거부하였습니다.';
 
 const String suggestPermissionSetting = '서비스를 사용하기 위해\n아래 권한을 허용해주세요.';
 
 // gallery
 String exceedImageCount(int count) => '사진을 $count장 이하로 선택해주세요.';
 
-String errorImage(String typeName) => '$typeName 사용 중\n오류가 발생했습니다.';
+String errorGetImage(String typeName) => '$typeName 사용 중\n오류가 발생했습니다.';
 
 // file
 const String suggestFileDownload = '파일을 다운로드 하시겠습니까?';

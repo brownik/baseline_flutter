@@ -16,15 +16,16 @@ class ButtonText extends Text {
 
   @override
   Widget build(BuildContext context) => Text(
-        data ?? '',
-        key: key,
-        style: style ??
-            TextStyle(
-              color: onOff
-                  ? DefaultColors.textOn.color
-                  : DefaultColors.textOff.color,
-              fontSize: fontSize ?? 16,
-            ),
-        textAlign: textAlign ?? TextAlign.center,
-      );
+    data ?? '',
+    key: key,
+    style:
+        style ??
+        TextStyle(
+          color: onOff
+              ? DefaultColors.textOn.color
+              : DefaultColors.textOff.color,
+          fontSize: fontSize ?? 16,
+        ),
+    textAlign: textAlign ?? TextAlign.center,
+  );
 }

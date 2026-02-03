@@ -15,10 +15,11 @@ import com.brownik.baseline.model.file.DownloadProgressData
 import com.brownik.baseline.model.file.RequestDownloadData
 import com.brownik.baseline.model.firebase.MessagingTokenData
 import com.brownik.baseline.model.firebase.RemoteConfigData
-import com.brownik.baseline.model.social.LocationData
 import com.brownik.baseline.model.social.SignInData
+import com.brownik.baseline.model.social.SnsShareData
 import com.brownik.baseline.model.social.SocialTypeData
 import com.brownik.baseline.model.social.kakao.share.KakaoShareTemplateData
+import com.brownik.baseline.model.social.sms.SmsShareData
 
 val baseModule = SerializersModule {
     polymorphic(BaseSerializable::class) {
@@ -34,8 +35,9 @@ val baseModule = SerializersModule {
         subclass(RequestDownloadData::class)
         subclass(MessagingTokenData::class)
         subclass(RemoteConfigData::class)
+        subclass(SmsShareData::class)
+        subclass(SnsShareData::class)
         subclass(KakaoShareTemplateData::class)
-        subclass(LocationData::class)
         subclass(SignInData::class)
         subclass(PreferencesData::class)
         subclass(SocialTypeData::class)

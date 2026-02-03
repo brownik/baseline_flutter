@@ -24,14 +24,17 @@ abstract class BaseDropdownButtonState<T, U extends BaseDropdownButton<T>>
   List<BaseDropdownItem<T>> get items;
 
   @override
+  void bindDependencies() {}
+
+  @override
   Widget childWidget(BuildContext context) => DropdownButton<T>(
-        hint: widget.hint,
-        items: items,
-        onChanged: widget.onChanged,
-        onTap: widget.onTap,
-        underline: SizedBox.shrink(),
-        dropdownColor: widget.dropdownColor ?? Colors.transparent,
-        padding: EdgeInsets.zero,
-        // isExpanded: true,
-      );
+    hint: widget.hint,
+    items: items,
+    onChanged: widget.onChanged,
+    onTap: widget.onTap,
+    underline: SizedBox.shrink(),
+    dropdownColor: widget.dropdownColor ?? Colors.transparent,
+    padding: EdgeInsets.zero,
+    // isExpanded: true,
+  );
 }

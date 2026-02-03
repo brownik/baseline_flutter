@@ -2,19 +2,22 @@ package com.brownik.baseline.channel
 
 import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.BasicMessageChannel.MessageHandler
 import com.brownik.baseline.R
 import com.brownik.baseline.channel.base.BaseBasicMessageChannel
 import com.brownik.baseline.model.common.channel.ChannelReceiveData
-import com.brownik.baseline.model.social.LocationData
 import com.brownik.baseline.model.social.SocialTypeData
 import com.brownik.baseline.model.social.kakao.share.KakaoShareTemplateData
 import com.brownik.baseline.util.extension.decodeFromString
 import com.brownik.baseline.util.extension.deserialization
 import com.brownik.baseline.util.social.kakao.KakaoUtil
 import com.brownik.baseline.util.social.naver.NaverUtil
+import androidx.core.net.toUri
+import com.brownik.baseline.model.social.OpenMapData
+import com.brownik.baseline.model.social.SnsShareData
+import com.brownik.baseline.model.social.sms.SmsShareData
+import com.brownik.baseline.util.social.sms.SnsUtil
 
 class SocialChannel(
     private val activity: Activity,
@@ -28,7 +31,7 @@ class SocialChannel(
             when (data.key) {
                 "signIn" -> handleSignIn(data)
                 "signOut" -> handleSignOut(data)
-                "kakaoShare" -> handleKakaoShare(data)
+                "shareSns" -> handleSnsShare(data)
                 "openMap" -> handleOpenMap(data)
             }
         } catch (e: Exception) {
@@ -43,15 +46,15 @@ class SocialChannel(
     private fun handleSignIn(data: ChannelReceiveData) {
         val type = data.data!!.deserialization<SocialTypeData>()
         when (type.type) {
-            "naver" -> {
+            "N" -> {
                 NaverUtil.signIn(context = activity, this)
             }
 
-            "kakao" -> {
+            "K" -> {
                 KakaoUtil.signIn(context = activity, this)
             }
 
-            "apple" -> {
+            "A" -> {
                 onError(R.string.signInOther)
             }
         }
@@ -60,30 +63,40 @@ class SocialChannel(
     private fun handleSignOut(data: ChannelReceiveData) {
         val type = data.data!!.deserialization<SocialTypeData>()
         when (type.type) {
-            "naver" -> {
+            "N" -> {
                 NaverUtil.signOut()
                 onSuccess()
             }
 
-            "kakao" -> {
+            "K" -> {
                 KakaoUtil.signOut()
                 onSuccess()
             }
         }
     }
 
-    private fun handleKakaoShare(data: ChannelReceiveData) {
-        val shareData = data.data!!.deserialization<KakaoShareTemplateData>()
-        KakaoUtil.share(activity, shareData, this)
+    private fun handleSnsShare(data: ChannelReceiveData) {
+        val shareData = data.data!!.deserialization<SnsShareData>()
+        when (shareData.socialType) {
+            "K" -> {
+                val kakaoData = shareData.data.deserialization<KakaoShareTemplateData>()
+                KakaoUtil.share(activity, kakaoData, this)
+            }
+
+            "S" -> {
+                val smsData = shareData.data.deserialization<SmsShareData>()
+                SnsUtil.share(activity, smsData, this)
+            }
+        }
     }
 
     private fun handleOpenMap(data: ChannelReceiveData) {
-        val locationData = data.data!!.deserialization<LocationData>()
-        when (locationData.type) {
-            "kakao" -> {
+        val locationData = data.data!!.deserialization<OpenMapData>()
+        when (locationData.socialType) {
+            "K" -> {
                 val intent = Intent(
                     Intent.ACTION_VIEW,
-                    Uri.parse("kakaomap://look?p=${locationData.lat},${locationData.lng}")
+                    "kakaomap://look?p=${locationData.lat},${locationData.lng}".toUri()
                 ).apply {
                     addCategory(Intent.CATEGORY_BROWSABLE)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -94,7 +107,7 @@ class SocialChannel(
                 } else {
                     val marketIntent = Intent(
                         Intent.ACTION_VIEW,
-                        Uri.parse("market://details?id=net.daum.android.map"),
+                        "market://details?id=net.daum.android.map".toUri(),
                     )
                     activity.startActivity(marketIntent)
                     onSuccess()

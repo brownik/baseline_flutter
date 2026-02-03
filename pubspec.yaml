@@ -39,6 +39,9 @@ dependencies:
   core_network:
     path: package/core/core_network/
 
+  feature_image_viewer:
+    path: package/feature/feature_image_viewer/
+
   feature_server:
     path: package/feature/feature_server/
 
@@ -152,6 +155,7 @@ workspace:
   - package/core/core_data
   - package/core/core_database
   - package/core/core_network
+  - package/feature/feature_image_viewer
   - package/feature/feature_server
   - package/feature/feature_web
 
@@ -187,6 +191,7 @@ melos:
         melos exec --concurrency=1 --scope=core_network dart run build_runner build --delete-conflicting-outputs
         melos exec --concurrency=1 --scope=core_data dart run build_runner build --delete-conflicting-outputs
         melos exec --concurrency=1 --scope=core_channel dart run build_runner build --delete-conflicting-outputs
+        melos exec --concurrency=1 --scope=feature_image_viewer dart run build_runner build --delete-conflicting-outputs
         melos exec --concurrency=1 --scope=feature_server dart run build_runner build --delete-conflicting-outputs
         melos exec --concurrency=1 --scope=feature_web dart run build_runner build --delete-conflicting-outputs
         dart run build_runner build --delete-conflicting-outputs

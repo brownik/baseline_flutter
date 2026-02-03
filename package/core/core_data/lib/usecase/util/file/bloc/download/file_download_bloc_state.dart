@@ -4,29 +4,19 @@ import 'package:common_model/util/file/download/request/download_request_data.da
 abstract class FileDownloadBlocState extends BaseBlocState {
   final Set<DownloadRequestData> list;
 
-  FileDownloadBlocState({
-    required this.list,
-  });
+  FileDownloadBlocState({required this.list});
 
   @override
-  List<Object?> get props => [
-    list,
-  ];
+  List<Object?> get props => [list];
 }
 
 class FileDownloadWaitState extends FileDownloadBlocState {
   final DownloadRequestData? completeData;
 
-  FileDownloadWaitState({
-    required super.list,
-    this.completeData,
-  });
+  FileDownloadWaitState({required super.list, this.completeData});
 
   @override
-  List<Object?> get props => [
-    list,
-    completeData,
-  ];
+  List<Object?> get props => [list, completeData];
 }
 
 class FileDownloadErrorState extends FileDownloadBlocState {
@@ -40,9 +30,5 @@ class FileDownloadErrorState extends FileDownloadBlocState {
   });
 
   @override
-  List<Object?> get props => [
-    list,
-    error,
-    errorData,
-  ];
+  List<Object?> get props => [list, error, errorData];
 }

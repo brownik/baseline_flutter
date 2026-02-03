@@ -12,12 +12,8 @@ class ShareSuccessState extends ShareCubitState {}
 class ShareErrorState extends ShareCubitState {
   final String error;
 
-  ShareErrorState({
-    this.error = commonError,
-  });
+  ShareErrorState({this.error = commonError});
 
   @override
-  List<Object?> get props => [
-        error,
-      ];
+  List<Object?> get props => [error];
 }

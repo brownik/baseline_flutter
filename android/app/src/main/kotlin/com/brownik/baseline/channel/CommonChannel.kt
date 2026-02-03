@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.net.toUri
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.BasicMessageChannel.MessageHandler
 import com.brownik.baseline.R
@@ -55,7 +56,7 @@ class CommonChannel(
 
                 "openExternalLink" -> {
                     val linkData = data.data!!.deserialization<LinkData>()
-                    val intent = Intent(Intent.ACTION_VIEW).setData(Uri.parse(linkData.url))
+                    val intent = Intent(Intent.ACTION_VIEW).setData(linkData.url.toUri())
                     activity.startActivity(intent)
                 }
 

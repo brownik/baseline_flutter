@@ -23,6 +23,7 @@
     <string name="signInOther">다른 소셜 로그인을 이용해주세요.</string>
     <string name="kakaoShareError">카카오톡 공유 중 에러가 발생했습니다.</string>
     <string name="kakaoNotInstallError">카카오톡이 설치되지 않았습니다.</string>
+    <string name="smsNotInstallError">SMS 공유 가능한 앱이 설치되지 않았습니다.</string>
 
 <!--  firebase  -->
     <string name="fetchRemoteConfigError">RemoteConfig 정보 초기화 중\n에러가 발생했습니다.</string>

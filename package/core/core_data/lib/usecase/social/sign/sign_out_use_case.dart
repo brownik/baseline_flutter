@@ -9,17 +9,10 @@ import '../../../repository/social/social_repository.dart';
 class SignOutUseCase {
   final SocialRepository _repository;
 
-  SignOutUseCase(
-    this._repository,
-  );
+  SignOutUseCase(this._repository);
 
   Future<ResultState> invoke(SocialType type) async {
-    final sendData = ChannelSendData(
-      key: 'signOut',
-      data: {
-        'type': type.name,
-      },
-    );
+    final sendData = ChannelSendData(key: 'signOut', data: {'type': type.name});
     return _repository.signOut(sendData);
   }
 }

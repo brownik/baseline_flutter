@@ -42,6 +42,13 @@ abstract class BaseScreenState<T extends BaseScreen> extends State<T>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    bindDependencies();
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     debugPrint('BaseLog: didChangeAppLifecycleState.state: ${state}');
     /**
@@ -90,6 +97,8 @@ abstract class BaseScreenState<T extends BaseScreen> extends State<T>
   void disposeScreen();
 
   void onAddPostFrameCallback(Duration duration) {}
+
+  void bindDependencies();
 
   void onResumed() {}
 

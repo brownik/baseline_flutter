@@ -2,16 +2,17 @@ import 'dart:async';
 
 import 'package:common_model/common/app_config/app_config_data.dart';
 import 'package:common_model/common/bridge/bridge_data.dart';
+import 'package:common_model/common/link/link_data.dart';
 import 'package:common_model/common/permission/permission_type.dart';
 import 'package:common_model/common/permission/request/request_permission_data.dart';
-import 'package:common_model/common/sign_in/sign_in_data.dart';
-import 'package:common_model/common/user/user_info_data.dart';
-import 'package:common_model/social/kakao/share/template/kakao_share_template_data.dart';
+import 'package:common_model/common/preferences/preferences_data.dart';
+import 'package:common_model/common/router/router_data.dart';
+import 'package:common_model/social/share/sns_share_data.dart';
 import 'package:common_model/social/social_type.dart';
 import 'package:common_model/social/type/social_type_data.dart';
 import 'package:common_model/util/file/download/request/download_request_data.dart';
 import 'package:common_model/util/image/request/request_image_data.dart';
-import 'package:common_model/util/image/response/response_image_data.dart';
+import 'package:common_model/util/image_viewer/image_viewer_data.dart';
 import 'package:common_model/util/location/location_data.dart';
 import 'package:common_resource/strings/messages.dart';
 import 'package:common_ui/dialog/common_alert_dialog.dart';
@@ -35,26 +36,24 @@ import 'package:core_data/usecase/common/permission/cubit/permission_cubit.dart'
 import 'package:core_data/usecase/common/permission/cubit/permission_cubit_state.dart';
 import 'package:core_data/usecase/common/preferences/cubit/preferences_cubit.dart';
 import 'package:core_data/usecase/common/preferences/cubit/preferences_cubit_state.dart';
+import 'package:core_data/usecase/firebase/cubit/firebase_cubit.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit_state.dart';
 import 'package:core_data/usecase/social/share/cubit/share_cubit.dart';
 import 'package:core_data/usecase/social/share/cubit/share_cubit_state.dart';
-import 'package:core_data/usecase/social/sign/bloc/sign_bloc.dart';
-import 'package:core_data/usecase/social/sign/bloc/sign_bloc_event.dart';
-import 'package:core_data/usecase/social/sign/bloc/sign_bloc_state.dart';
+import 'package:core_data/usecase/social/sign/cubit/sign_cubit.dart';
+import 'package:core_data/usecase/social/sign/cubit/sign_cubit_state.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc_event.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc_state.dart';
-import 'package:core_data/usecase/util/image/bloc/image_bloc.dart';
-import 'package:core_data/usecase/util/image/bloc/image_bloc_event.dart';
-import 'package:core_data/usecase/util/image/bloc/image_bloc_state.dart';
+import 'package:core_data/usecase/util/image/cubit/image_cubit.dart';
+import 'package:core_data/usecase/util/image/cubit/image_cubit_state.dart';
 import 'package:feature_web/ui/cubit/main_web/main_web_cubit.dart';
 import 'package:feature_web/ui/cubit/main_web/main_web_cubit_state.dart';
 import 'package:feature_web/ui/dialog/web/sub_web_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:get_it/get_it.dart';
 
 import '../util/receive_bridge_key.dart';
 import '../util/send_bridge_key.dart';
@@ -72,26 +71,35 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   bool get backPressEnable => true;
 
   late MainWebCubit _mainWebCubit;
-  late PermissionCubit _permissionBloc;
+  late FirebaseCubit _firebaseCubit;
+  late PermissionCubit _permissionCubit;
+  late PreferencesCubit _preferencesCubit;
   late AppLinkBloc _appLinkBloc;
-  late ImageBloc _imageBloc;
+  late ImageCubit _imageCubit;
   late FileDownloadBloc _fileDownloadBloc;
   late ShareCubit _shareCubit;
-  late SignBloc _signBloc;
+  late SignCubit _signCubit;
   late OpenMapCubit _openMapCubit;
+  late OpenExternalLinkCubit _openExternalLinkCubit;
 
   @override
   void initWebScreen() {
     setRotatable(false);
+  }
 
+  @override
+  void bindDependencies() {
     _mainWebCubit = context.read<MainWebCubit>();
-    _permissionBloc = context.read<PermissionCubit>();
+    _firebaseCubit = context.read<FirebaseCubit>();
+    _permissionCubit = context.read<PermissionCubit>();
+    _preferencesCubit = context.read<PreferencesCubit>();
     _appLinkBloc = context.read<AppLinkBloc>();
-    _imageBloc = context.read<ImageBloc>();
+    _imageCubit = context.read<ImageCubit>();
     _fileDownloadBloc = context.read<FileDownloadBloc>();
     _shareCubit = context.read<ShareCubit>();
-    _signBloc = context.read<SignBloc>();
+    _signCubit = context.read<SignCubit>();
     _openMapCubit = context.read<OpenMapCubit>();
+    _openExternalLinkCubit = context.read<OpenExternalLinkCubit>();
 
     _observeBloc();
   }
@@ -132,24 +140,10 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
           } else if (state is AppLinkDoneState) {}
         },
       ),
-      BlocListener<ImageBloc, ImageBlocState>(
+      BlocListener<ImageCubit, ImageCubitState>(
         listener: (_, state) async {
-          if (state is ImageResponseState) {
-            if (state.limit < state.images.length) {
-              CommonToast.makeToast(exceedImageCount(state.limit));
-            } else {
-              final responseData = ResponseImageData(
-                returnType: state.returnType,
-                imageList: state.images,
-              );
-              final sendData = BridgeData(
-                key: SendBridgeKey.sendImage.key,
-                data: responseData.toJson(),
-              ).toJson();
-              sendBridge(data: sendData);
-            }
-          } else if (state is ImageErrorState) {
-            CommonToast.makeToast(errorImage(state.typeName));
+          if (state is ImageErrorState) {
+            CommonToast.makeToast(state.error ?? commonError);
           }
         },
       ),
@@ -177,16 +171,10 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
           }
         },
       ),
-      BlocListener<SignBloc, SignBlocState>(
+      BlocListener<SignCubit, SignCubitState>(
         listener: (_, state) {
-          if (state is SignInCompleteState) {
-            AppConfig.userInfo = state.userInfoData;
-          } else if (state is SignInSuccessState) {
-            _handleSignIn(state.signInData);
-          } else if (state is SignInErrorState) {
+          if (state is SignErrorState) {
             showErrorDialog(state.error);
-          } else if (state is SignOutSuccessState) {
-            AppConfig.userInfo = null;
           }
         },
       ),
@@ -257,13 +245,10 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
     BaseLog.debugLog('onMessageReceived: $message');
     switch (ReceiveBridgeKey.getKey(message.key)) {
       case ReceiveBridgeKey.appConfig:
-        return BridgeData(
-          key: SendBridgeKey.appConfig.key,
-          data: AppConfigData(
-            version: AppConfig.packageInfo.versionName,
-            os: AppConfig.os,
-            token: AppConfig.token,
-          ).toJson(),
+        return AppConfigData(
+          version: AppConfig.packageInfo.versionName,
+          os: AppConfig.os,
+          token: AppConfig.token,
         ).toJson();
       case ReceiveBridgeKey.showExitMessage:
         CommonToast.makeToast(suggestBackPressed);
@@ -284,37 +269,34 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         break;
       case ReceiveBridgeKey.getPermission:
         final needPermissions = RequestPermissionData.fromJson(message.data);
-        final result = await _permissionBloc.requestPermission(
+        final result = await _permissionCubit.requestPermission(
           needPermissions.permissionNames,
         );
         return result?.toJson();
       case ReceiveBridgeKey.openSettings:
-        await _permissionBloc.openSettings();
+        await _permissionCubit.openSettings();
+      case ReceiveBridgeKey.getFcmToken:
+        return await getFcmToken(context);
       case ReceiveBridgeKey.signIn:
         final typeData = SocialTypeData.fromJson(message.data);
-        _signBloc.add(
-          TrySignInEvent(socialType: SocialType.getType(typeData.type)),
+        final signInData = await _signCubit.trySignIn(
+          SocialType.getType(typeData.type),
         );
-        break;
+        return signInData;
       case ReceiveBridgeKey.signInSuccess:
-        final userInfoData = UserInfoData.fromJson(message.data);
-        _signBloc.add(SignInCompleteEvent(userInfoData: userInfoData));
+        _signCubit.signInSuccess();
         break;
       case ReceiveBridgeKey.signOut:
         final typeData = SocialTypeData.fromJson(message.data);
-        _signBloc.add(
-          TrySignOutEvent(socialType: SocialType.getType(typeData.type)),
-        );
+        _signCubit.trySignOut(SocialType.getType(typeData.type));
         break;
       case ReceiveBridgeKey.shareSns:
-        break;
-      case ReceiveBridgeKey.kakaoShare:
-        final receiveData = KakaoShareTemplateData.fromJson(message.data);
-        _shareCubit.requireShare(SocialType.kakao, receiveData);
+        final shareData = SnsShareData.fromJson(message.data);
+        _shareCubit.requireShare(shareData.socialType, shareData.data);
         break;
       case ReceiveBridgeKey.getImage:
         final receiveData = RequestImageData.fromJson(message.data);
-        final type = PickerType.map[receiveData.type] ?? PickerType.camera;
+        final type = PickerType.getType(receiveData.type);
         List<PermissionType> needPermission = [];
         switch (type) {
           case PickerType.camera:
@@ -323,18 +305,18 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
           case PickerType.gallery:
             needPermission.add(PermissionType.gallery);
         }
-        final result = await _permissionBloc.requestPermission(
+        final result = await _permissionCubit.requestPermission(
           needPermission.map((type) => type.name).toList(),
         );
         if (result != null) {
           if (result.granted) {
-            _imageBloc.add(
-              GetImageEvent(
-                returnType: receiveData.returnType,
-                type: type,
-                limit: receiveData.limit,
-              ),
+            final response = await _imageCubit.getImageWithString(
+              type: type,
+              limit: receiveData.limit,
+              returnType: receiveData.returnType,
             );
+
+            return response?.toJson();
           } else {
             showPermissionDialog(context, result.deniedList!);
           }
@@ -342,34 +324,30 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         break;
       case ReceiveBridgeKey.getLocation:
         final serviceEnabled = await GeoLocatorUtil.isLocationServiceEnabled;
-        LocationData locationData = LocationData(
-          latitude: '0.0',
-          longitude: '0.0',
-        );
+        LocationData locationData = LocationData(lat: '0.0', lng: '0.0');
         if (serviceEnabled) {
-          final result = await _permissionBloc.requestPermission([
+          final result = await _permissionCubit.requestPermission([
             PermissionType.location.name,
           ]);
           if (result != null) {
             if (result.granted) {
               final position = await GeoLocatorUtil.getCurrentPosition;
               locationData = LocationData(
-                latitude: position.latitude.toString(),
-                longitude: position.longitude.toString(),
+                lat: position.latitude.toString(),
+                lng: position.longitude.toString(),
               );
 
-              sendBridge(
-                data: BridgeData(
-                  key: SendBridgeKey.sendLocation.key,
-                  data: locationData.toJson(),
-                ).toJson(),
-              );
+              return locationData.toJson();
             } else {
               showPermissionDialog(context, result.deniedList!);
+              return null;
             }
+          } else {
+            return null;
           }
+        } else {
+          return null;
         }
-        break;
       case ReceiveBridgeKey.fileDownload:
         final downloadData = DownloadRequestData.fromJson(message.data);
         final confirm = await showConfirmDialog(
@@ -383,13 +361,23 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
           );
         }
         break;
-      case ReceiveBridgeKey.openMap:
-        final locationData = LocationData.fromJson(message.data);
-        _openMapCubit.requireOpenMap(
-          SocialType.getType(locationData.socialType ?? ''),
-          locationData.latitude,
-          locationData.longitude,
+      case ReceiveBridgeKey.putPreference:
+        final preferencesData = PreferencesData.fromJson(message.data);
+        await _preferencesCubit.putPreferences(
+          key: preferencesData.key,
+          value: preferencesData.value,
         );
+        break;
+      case ReceiveBridgeKey.openMap:
+        _openMapCubit.requireOpenMap(message.data);
+        break;
+      case ReceiveBridgeKey.openImageViewer:
+        final imageViewerData = ImageViewerData.fromJson(message.data);
+        await screenPush(RouterData.imageViewer.path, extra: imageViewerData);
+        break;
+      case ReceiveBridgeKey.openExternalUrl:
+        final linkData = LinkData.fromJson(message.data);
+        _openExternalLinkCubit.requireOpenExternalLink(linkData);
         break;
     }
   }
@@ -404,15 +392,6 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   Future<void> onLoadStop(WebUri? uri) async {
     super.onLoadStop(uri);
     if (!initOnPageFinished) {
-      var sendData = BridgeData(
-        key: SendBridgeKey.appConfig.key,
-        data: AppConfigData(
-          version: AppConfig.packageInfo.versionName,
-          os: AppConfig.os,
-          token: AppConfig.token,
-        ).toJson(),
-      ).toJson();
-      sendBridge(data: sendData);
       _handleAppLink(AppLinkUtil.initialLink);
       AppLinkUtil.initialLink = null;
       initOnPageFinished = true;
@@ -444,12 +423,7 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
             BuildContext context,
             Animation<double> animation,
             Animation<double> secondaryAnimation,
-          ) => MultiBlocProvider(
-            providers: [
-              BlocProvider(create: (_) => GetIt.I<OpenExternalLinkCubit>()),
-            ],
-            child: SubWebDialog(windowId: action.windowId),
-          ),
+          ) => SubWebDialog(windowId: action.windowId),
     );
 
     if (result != null) {
@@ -486,22 +460,6 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
     }
   }
 
-  void _handleSignIn(SignInData signData) {
-    final data = SignInData(
-      type: signData.type,
-      id: signData.id,
-      name: signData.name,
-      accessToken: signData.accessToken,
-      email: signData.email,
-      token: AppConfig.token,
-    );
-    final sendData = BridgeData(
-      key: 'onLoginSuccess',
-      data: data.toJson(),
-    ).toJson();
-    sendBridge(data: sendData);
-  }
-
   void showPermissionDialog(BuildContext context, List<String> deniedList) =>
       showConfirmDialog(
         dialog: CustomDialog(
@@ -522,8 +480,21 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
           leftButtonText: cancel,
           rightButtonText: setting,
           rightButtonAction: () {
-            _permissionBloc.openSettings();
+            _permissionCubit.openSettings();
           },
         ),
       );
+
+  Future<String> getFcmToken(BuildContext context) async {
+    final permissionData = await _permissionCubit.requestPermission([
+      PermissionType.notification.name,
+    ]);
+    if (permissionData?.granted == true) {
+      AppConfig.token = (await _firebaseCubit.getFcmToken()) ?? '';
+    } else {
+      showPermissionDialog(context, permissionData!.deniedList!);
+    }
+
+    return AppConfig.token;
+  }
 }

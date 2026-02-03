@@ -8,9 +8,7 @@ import 'package:injectable/injectable.dart';
 class GetPreferencesUseCase {
   final CommonRepository _repository;
 
-  GetPreferencesUseCase(
-    this._repository,
-  );
+  GetPreferencesUseCase(this._repository);
 
   Future<ResultState> invoke(String key, dynamic defaultValue) async {
     final sendData = ChannelSendData(

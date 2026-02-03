@@ -22,12 +22,19 @@ class AppConfig {
 
   // // FIXME 서버 확인
   static Map<String, String> serverList = {
-    'baseServer': '',
-    'devServer': '',
+    'baseServer': 'https://maeuli.com/',
+    'devServer141': 'https://dev.nubiz.co.kr:11141/',
+    'devServer152': 'https://dev.nubiz.co.kr:11152/',
+    'devServer153': 'https://dev.nubiz.co.kr:11153/',
   };
 
   static String currentServerName = 'baseServer';
 
   static String get mainUrl =>
-      serverList[currentServerName] ?? '';
+      (serverList[currentServerName] ?? serverList['baseServer'] ?? '') + contextPath;
+
+  static String get imageDownloadPath =>
+      '$mainUrl/home/programs/communication/down?fileKey=';
+
+  static String get contextPath => 'townE/';
 }

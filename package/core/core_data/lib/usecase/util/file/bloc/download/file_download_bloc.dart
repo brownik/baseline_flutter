@@ -15,9 +15,8 @@ class FileDownloadBloc
     extends BaseBloc<FileDownloadBlocEvent, FileDownloadBlocState> {
   final FileDownloadUseCase _fileDownloadUseCase;
 
-  FileDownloadBloc(
-    this._fileDownloadUseCase,
-  ) : super(FileDownloadWaitState(list: {})) {
+  FileDownloadBloc(this._fileDownloadUseCase)
+    : super(FileDownloadWaitState(list: {})) {
     on<FileDownloadUpdateEvent>(_updateFileDownloadEvent);
     on<FileDownloadStartEvent>(_startFileDownloadEvent);
   }
@@ -53,22 +52,24 @@ class FileDownloadBloc
 
         switch (result) {
           case Success():
-            emit(FileDownloadWaitState(
-              list: state.list,
-              completeData: state.list.first,
-            ));
+            emit(
+              FileDownloadWaitState(
+                list: state.list,
+                completeData: state.list.first,
+              ),
+            );
             break;
           case Error():
-            emit(FileDownloadErrorState(
-              list: state.list,
-              errorData: state.list.first,
-              error: result.error,
-            ));
+            emit(
+              FileDownloadErrorState(
+                list: state.list,
+                errorData: state.list.first,
+                error: result.error,
+              ),
+            );
             break;
           default:
-            emit(FileDownloadWaitState(
-              list: state.list,
-            ));
+            emit(FileDownloadWaitState(list: state.list));
             break;
         }
 

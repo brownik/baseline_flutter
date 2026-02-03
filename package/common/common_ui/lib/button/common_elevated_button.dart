@@ -22,8 +22,12 @@ class _CommonElevatedButtonState extends BaseViewState<CommonElevatedButton> {
   late ButtonStyle buttonStyle;
 
   @override
+  void bindDependencies() {}
+
+  @override
   void initView() {
-    buttonStyle = widget.buttonStyle ??
+    buttonStyle =
+        widget.buttonStyle ??
         ElevatedButton.styleFrom(
           alignment: Alignment.center,
           backgroundColor: Colors.transparent,
@@ -32,13 +36,14 @@ class _CommonElevatedButtonState extends BaseViewState<CommonElevatedButton> {
           overlayColor: Colors.transparent,
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          padding: EdgeInsets.zero,
         );
   }
 
   @override
   Widget childWidget(BuildContext context) => ElevatedButton(
-        onPressed: widget.onPressed,
-        style: buttonStyle,
-        child: widget.child,
-      );
+    onPressed: widget.onPressed,
+    style: buttonStyle,
+    child: widget.child,
+  );
 }

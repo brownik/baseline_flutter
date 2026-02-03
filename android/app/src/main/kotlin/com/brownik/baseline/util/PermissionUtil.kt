@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.brownik.baseline.util.listener.PermissionResultListener
+import kotlin.text.get
 
 object PermissionUtil {
     const val REQUEST_PERMISSION_RESULT_CODE = 10000
@@ -39,6 +40,9 @@ object PermissionUtil {
 
             else -> arrayOf()
         },
+        "location" to arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ),
         "bluetooth" to when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
@@ -56,10 +60,7 @@ object PermissionUtil {
                 Manifest.permission.BLUETOOTH_ADMIN,
                 Manifest.permission.ACCESS_FINE_LOCATION,
             )
-        },
-        "location" to arrayOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-        )
+        }
     )
 
     fun checkPermission(

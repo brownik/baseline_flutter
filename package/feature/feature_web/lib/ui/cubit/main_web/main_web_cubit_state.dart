@@ -5,14 +5,10 @@ abstract class MainWebCubitState extends BaseCubitState {}
 class MainWebInitialState extends MainWebCubitState {
   final int progress;
 
-  MainWebInitialState({
-    this.progress = 0,
-  });
+  MainWebInitialState({this.progress = 0});
 
   @override
-  List<Object?> get props => [
-        progress,
-      ];
+  List<Object?> get props => [progress];
 }
 
 class MainWebLoadStopState extends MainWebCubitState {}

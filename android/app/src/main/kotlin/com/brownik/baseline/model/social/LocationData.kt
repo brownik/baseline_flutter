@@ -2,10 +2,26 @@ package com.brownik.baseline.model.social
 
 import kotlinx.serialization.Serializable
 import com.brownik.baseline.model.BaseSerializable
+import kotlinx.serialization.SerialName
 
 @Serializable
-data class LocationData(
-    val type: String,
-    val lat: String,
-    val lng: String,
-) : BaseSerializable
+sealed class LocationData : BaseSerializable {
+    abstract val lat: String
+    abstract val lng: String
+}
+
+@Serializable
+@SerialName("OpenMapData")
+data class OpenMapData(
+    override val lat: String,
+    override val lng: String,
+    val socialType: String? = "",
+) : LocationData()
+
+@Serializable
+@SerialName("OpenNaviData")
+data class OpenNaviData(
+    override val lat: String,
+    override val lng: String,
+    val title: String? = "",
+) : LocationData()

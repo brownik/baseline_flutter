@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import com.brownik.baseline.model.common.network.NetworkData
 import com.brownik.baseline.util.listener.ChannelListener
 import java.net.Inet4Address
+import kotlin.onSuccess
 
 object NetworkUtil {
     private var channelListener: ChannelListener? = null

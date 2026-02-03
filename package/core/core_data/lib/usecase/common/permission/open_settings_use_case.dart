@@ -7,14 +7,10 @@ import 'package:injectable/injectable.dart';
 class OpenSettingsUseCase {
   final CommonRepository _repository;
 
-  OpenSettingsUseCase(
-    this._repository,
-  );
+  OpenSettingsUseCase(this._repository);
 
   Future<ResultState> invoke() async {
-    final sendData = ChannelSendData(
-      key: 'openSettings',
-    );
+    final sendData = ChannelSendData(key: 'openSettings');
     return await _repository.openSettings(sendData);
   }
 }

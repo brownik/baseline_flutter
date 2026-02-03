@@ -11,9 +11,7 @@ class GetPackageInfoUseCase {
   GetPackageInfoUseCase(this._repository);
 
   Future<ResultState> invoke<T>() async {
-    final sendData = ChannelSendData(
-      key: 'getPackageInfo',
-    );
+    final sendData = ChannelSendData(key: 'getPackageInfo');
 
     return await _repository.getPackageInfo(sendData);
   }
