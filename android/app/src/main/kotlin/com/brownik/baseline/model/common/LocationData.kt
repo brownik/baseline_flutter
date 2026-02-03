@@ -1,4 +1,4 @@
-package com.brownik.baseline.model.social
+package com.brownik.baseline.model.common
 
 import kotlinx.serialization.Serializable
 import com.brownik.baseline.model.BaseSerializable

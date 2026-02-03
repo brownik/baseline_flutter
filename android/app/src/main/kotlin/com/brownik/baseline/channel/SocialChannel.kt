@@ -14,7 +14,7 @@ import com.brownik.baseline.util.extension.deserialization
 import com.brownik.baseline.util.social.kakao.KakaoUtil
 import com.brownik.baseline.util.social.naver.NaverUtil
 import androidx.core.net.toUri
-import com.brownik.baseline.model.social.OpenMapData
+import com.brownik.baseline.model.common.OpenMapData
 import com.brownik.baseline.model.social.SnsShareData
 import com.brownik.baseline.model.social.sms.SmsShareData
 import com.brownik.baseline.util.social.sms.SnsUtil

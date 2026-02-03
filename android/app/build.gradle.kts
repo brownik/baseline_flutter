@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
-    id("org.jetbrains.kotlin.kapt")
+    id("com.google.devtools.ksp")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
     id("dev.flutter.flutter-gradle-plugin")
@@ -89,10 +89,6 @@ android {
         viewBinding = true
         dataBinding = true
     }
-
-    kapt {
-        correctErrorTypes = true
-    }
 }
 
 kotlin {
@@ -110,7 +106,7 @@ dependencies {
 
     // Hilt
     implementation("com.google.dagger:hilt-android:2.57.2")
-    kapt("com.google.dagger:hilt-android-compiler:2.57.2")
+    ksp("com.google.dagger:hilt-android-compiler:2.57.2")
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
@@ -150,8 +146,8 @@ dependencies {
 
     // Social
     implementation("com.navercorp.nid:oauth:5.11.0")
-    implementation("com.kakao.sdk:v2-user:2.22.0")
-    implementation("com.kakao.sdk:v2-share:2.21.0")
+    implementation("com.kakao.sdk:v2-user:2.23.2")
+    implementation("com.kakao.sdk:v2-share:2.23.2")
 
     // Desugaring
     implementation("androidx.window:window:1.5.0")
