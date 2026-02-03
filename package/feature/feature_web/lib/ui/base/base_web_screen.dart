@@ -192,7 +192,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
       'onWebViewCreated.userAgent: ${(await _controller?.getSettings())?.userAgent}',
     );
     _controller?.addJavaScriptHandler(
-      handlerName: 'WebViewFlutterChannel',
+      handlerName: 'WebViewChannel',
       callback: (args) => addJavaScriptHandlerCallback(args.first),
     );
   }
