@@ -1,8 +1,9 @@
+// 파일 다운로드 상태 머신 Bloc. 단일 작업 진행 추적 + 타임아웃 가드로 native 콜백 누락에 안전.
 import 'dart:async';
 
 import 'package:common_base/bloc/base_bloc.dart';
 import 'package:common_model/state/result_state.dart';
-import 'package:common_util/extension/iterable_extension.dart';
+import 'package:common_model/util/file/download/request/download_request_data.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -13,68 +14,102 @@ import 'file_download_bloc_state.dart';
 @lazySingleton
 class FileDownloadBloc
     extends BaseBloc<FileDownloadBlocEvent, FileDownloadBlocState> {
-  final FileDownloadUseCase _fileDownloadUseCase;
+  final FileDownloadUseCase _useCase;
 
-  FileDownloadBloc(this._fileDownloadUseCase)
-    : super(FileDownloadWaitState(list: {})) {
-    on<FileDownloadUpdateEvent>(_updateFileDownloadEvent);
-    on<FileDownloadStartEvent>(_startFileDownloadEvent);
+  // native 콜백 누락 방어용 최대 대기 시간.
+  static const Duration _downloadTimeout = Duration(seconds: 60);
+
+  StreamSubscription<ResultState>? _activeSub;
+  Timer? _timeoutTimer;
+  DownloadRequestData? _currentJob;
+
+  FileDownloadBloc(this._useCase) : super(FileDownloadIdleState()) {
+    on<FileDownloadStartEvent>(_onStart);
+    on<FileDownloadCompleteEvent>(_onComplete);
+    on<FileDownloadErrorEvent>(_onError);
   }
 
-  final downloadCompleter = Completer<FileDownloadBlocState>();
-  StreamSubscription<ResultState>? _downloader = null;
-
-  void _updateFileDownloadEvent(
-    FileDownloadUpdateEvent event,
-    Emitter<FileDownloadBlocState> emit,
-  ) {
-    final list = state.list.copy;
-    if (event.completeData != null || event.errorData != null) {
-      list.remove(event.completeData);
-      list.remove(event.errorData);
-      _downloader?.cancel();
-      _downloader = null;
-    } else if (event.newData != null) {
-      list.add(event.newData!);
-    }
-    emit(FileDownloadWaitState(list: list));
-  }
-
-  void _startFileDownloadEvent(
+  Future<void> _onStart(
     FileDownloadStartEvent event,
     Emitter<FileDownloadBlocState> emit,
   ) async {
-    if (_downloader == null) {
-      final stream = _fileDownloadUseCase.invoke(event.list);
+    if (_activeSub != null && _currentJob != null) {
+      emit(FileDownloadBusyState(current: _currentJob!, rejected: event.data));
+      return;
+    }
 
-      await for (final result in stream) {
-        _downloader?.cancel();
+    _currentJob = event.data;
+    emit(FileDownloadInProgressState(data: event.data));
 
+    _activeSub = _useCase.invoke({event.data}).listen(
+      (result) {
         switch (result) {
           case Success():
-            emit(
-              FileDownloadWaitState(
-                list: state.list,
-                completeData: state.list.first,
-              ),
-            );
+            add(FileDownloadCompleteEvent(data: event.data));
             break;
           case Error():
-            emit(
-              FileDownloadErrorState(
-                list: state.list,
-                errorData: state.list.first,
-                error: result.error,
-              ),
-            );
+            add(FileDownloadErrorEvent(
+              data: event.data,
+              error: (result.error ?? 'download_failed').toString(),
+            ));
             break;
           default:
-            emit(FileDownloadWaitState(list: state.list));
             break;
         }
+      },
+      onError: (err, _) {
+        add(FileDownloadErrorEvent(data: event.data, error: err.toString()));
+      },
+      onDone: () {
+        // native가 success/error 콜백 없이 종료한 경우 방어.
+        if (_currentJob == event.data && _activeSub != null) {
+          add(FileDownloadErrorEvent(
+            data: event.data,
+            error: 'download_no_response',
+          ));
+        }
+      },
+    );
 
-        break;
+    _timeoutTimer = Timer(_downloadTimeout, () {
+      if (_currentJob == event.data && _activeSub != null) {
+        add(FileDownloadErrorEvent(
+          data: event.data,
+          error: 'download_timeout',
+        ));
       }
-    }
+    });
+  }
+
+  void _onComplete(
+    FileDownloadCompleteEvent event,
+    Emitter<FileDownloadBlocState> emit,
+  ) {
+    _resetJob();
+    emit(FileDownloadSuccessState(data: event.data));
+    emit(FileDownloadIdleState());
+  }
+
+  void _onError(
+    FileDownloadErrorEvent event,
+    Emitter<FileDownloadBlocState> emit,
+  ) {
+    _resetJob();
+    emit(FileDownloadErrorState(data: event.data, error: event.error));
+    emit(FileDownloadIdleState());
+  }
+
+  void _resetJob() {
+    _timeoutTimer?.cancel();
+    _timeoutTimer = null;
+    _activeSub?.cancel();
+    _activeSub = null;
+    _currentJob = null;
+  }
+
+  @override
+  Future<void> close() {
+    _resetJob();
+    return super.close();
   }
 }

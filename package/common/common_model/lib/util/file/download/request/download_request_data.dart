@@ -1,13 +1,15 @@
+// 웹→네이티브 파일 다운로드 요청 모델. Set/List 동등성 비교를 위해 Equatable 적용.
+import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'download_request_data.g.dart';
 
 @JsonSerializable()
-class DownloadRequestData {
+class DownloadRequestData extends Equatable {
   final String downloadPath, fileName;
   final String? fileUrl;
 
-  DownloadRequestData({
+  const DownloadRequestData({
     required this.downloadPath,
     required this.fileName,
     this.fileUrl,
@@ -15,7 +17,7 @@ class DownloadRequestData {
 
   DownloadRequestData downloadRequestData(String url) => DownloadRequestData(
         downloadPath: downloadPath,
-        fileUrl: '$url${this.downloadPath}',
+        fileUrl: '$url$downloadPath',
         fileName: fileName,
       );
 
@@ -23,4 +25,7 @@ class DownloadRequestData {
       _$DownloadRequestDataFromJson(json);
 
   Map<String, dynamic> toJson() => _$DownloadRequestDataToJson(this);
+
+  @override
+  List<Object?> get props => [downloadPath, fileName, fileUrl];
 }

@@ -7,6 +7,7 @@ import 'package:common_ui/button/common_elevated_button.dart';
 import 'package:common_ui/dialog/common_confirm_dialog.dart';
 import 'package:common_ui/image/common_image.dart';
 import 'package:common_ui/indicator/common_indicator.dart';
+import 'package:common_util/common_toast.dart';
 import 'package:common_util/etc_util.dart';
 import 'package:common_util/app_config.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc.dart';
@@ -50,7 +51,8 @@ class _ImageViewerScreenState extends BaseScreenState<ImageViewerScreen> {
   @override
   void disposeScreen() {
     _imageViewerCubit.dispose();
-    _fileDownloadBloc.dispose();
+    // _fileDownloadBloc은 lazySingleton(앱 전역 단일 인스턴스)이므로 화면에서 close하지 않음.
+    // close 시 main_web_screen 등 다른 화면의 다운로드 처리가 막힘.
   }
 
   @override
@@ -58,18 +60,12 @@ class _ImageViewerScreenState extends BaseScreenState<ImageViewerScreen> {
     listeners: [
       BlocListener<FileDownloadBloc, FileDownloadBlocState>(
         listener: (_, state) async {
-          if (state is FileDownloadWaitState) {
-            if (state.completeData != null) {
-              _fileDownloadBloc.add(
-                FileDownloadUpdateEvent(completeData: state.completeData!),
-              );
-            } else if (state.list.isNotEmpty) {
-              _fileDownloadBloc.add(FileDownloadStartEvent(list: state.list));
-            }
+          if (state is FileDownloadSuccessState) {
+            CommonToast.makeToast('다운로드가 완료되었습니다.');
           } else if (state is FileDownloadErrorState) {
-            _fileDownloadBloc.add(
-              FileDownloadUpdateEvent(errorData: state.errorData),
-            );
+            CommonToast.makeToast(state.error);
+          } else if (state is FileDownloadBusyState) {
+            CommonToast.makeToast('이미 다운로드가 진행 중입니다.');
           }
         },
       ),
@@ -139,17 +135,17 @@ class _ImageViewerScreenState extends BaseScreenState<ImageViewerScreen> {
                     content: suggestFileDownload,
                     leftButtonText: cancel,
                     rightButtonAction: () {
-                      state is ImageViewerSuccessState
-                          ? _fileDownloadBloc.add(
-                              FileDownloadUpdateEvent(
-                                newData: DownloadRequestData(
-                                  downloadPath:
-                                      '${state.items.url}${state.items.uuids[state.position]}',
-                                  fileName: '마을e척척_$numericTime.png',
-                                ).downloadRequestData(AppConfig.mainUrl),
-                              ),
-                            )
-                          : null;
+                      if (state is ImageViewerSuccessState) {
+                        _fileDownloadBloc.add(
+                          FileDownloadStartEvent(
+                            data: DownloadRequestData(
+                              downloadPath:
+                                  '${state.items.url}${state.items.uuids[state.position]}',
+                              fileName: '마을e척척_$numericTime.png',
+                            ).downloadRequestData(AppConfig.mainUrl),
+                          ),
+                        );
+                      }
                     },
                   ),
                 );

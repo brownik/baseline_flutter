@@ -4,6 +4,7 @@ environment:
   sdk: ^3.9.2
 
 dependencies:
+  equatable:
   json_annotation:
 
 dev_dependencies:
