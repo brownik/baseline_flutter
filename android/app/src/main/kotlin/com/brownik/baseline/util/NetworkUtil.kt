@@ -8,7 +8,6 @@ import android.net.NetworkCapabilities
 import com.brownik.baseline.model.common.network.NetworkData
 import com.brownik.baseline.util.listener.ChannelListener
 import java.net.Inet4Address
-import kotlin.onSuccess
 
 object NetworkUtil {
     private var channelListener: ChannelListener? = null
@@ -39,10 +38,19 @@ object NetworkUtil {
             super.onCapabilitiesChanged(network, capabilities)
             val available = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             val isWifi = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-            if (available) {
-                networkData.isWifi = isWifi
-                channelListener?.onSuccess(networkData)
+            networkData.isWifi = isWifi
+            if (!available) {
+                networkData.address = null
             }
+            channelListener?.onSuccess(networkData)
+        }
+
+        // wifi 끄기 등으로 network가 사라지면 Flutter 측에도 즉시 알려야 reset 흐름 진행.
+        override fun onLost(network: Network) {
+            super.onLost(network)
+            networkData.isWifi = false
+            networkData.address = null
+            channelListener?.onSuccess(networkData)
         }
     }
 

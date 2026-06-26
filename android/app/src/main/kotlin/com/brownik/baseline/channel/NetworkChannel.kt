@@ -1,39 +1,80 @@
+// Network native channel. EventChannel(register stream)과 BasicMessageChannel(unRegister 단발성)을
+// 분리된 channel name(NETWORK_CHANNEL / NETWORK_CHANNEL_STREAM)으로 등록한다.
+// 같은 name으로 두 채널을 등록하면 iOS에서 codec 충돌로 NSRangeException 크래시 발생.
 package com.brownik.baseline.channel
 
 import android.app.Activity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.BasicMessageChannel
 import io.flutter.plugin.common.BasicMessageChannel.MessageHandler
 import io.flutter.plugin.common.EventChannel
-import com.brownik.baseline.channel.base.BaseMultiChannel
+import com.brownik.baseline.R
+import com.brownik.baseline.channel.base.BaseBasicMessageChannel
 import com.brownik.baseline.channel.base.BaseStreamHandler
+import com.brownik.baseline.model.BaseSerializable
 import com.brownik.baseline.model.common.channel.ChannelReceiveData
 import com.brownik.baseline.util.NetworkUtil
 import com.brownik.baseline.util.extension.decodeFromString
+import com.brownik.baseline.util.listener.ChannelListener
 
 class NetworkChannel(
     private val activity: Activity,
-    flutterEngine: FlutterEngine,
-) : BaseMultiChannel(flutterEngine, activity, "NETWORK_CHANNEL") {
+    private val flutterEngine: FlutterEngine,
+) : BaseBasicMessageChannel(flutterEngine, activity, "NETWORK_CHANNEL") {
 
-    override val messageHandler = MessageHandler { message, reply ->
-        this.reply = reply
+    companion object {
+        private const val STREAM_CHANNEL_NAME = "NETWORK_CHANNEL_STREAM"
+    }
+
+    override val messageHandler = MessageHandler<String> { _, _ -> /* no-op, see init */ }
+
+    private val streamHandler = NetworkChannelStreamHandler(activity)
+
+    private val eventChannel: EventChannel = EventChannel(
+        flutterEngine.dartExecutor.binaryMessenger,
+        STREAM_CHANNEL_NAME,
+    )
+
+    init {
+        setMessageHandlerDirect { message, reply ->
+            handleMessage(message, reply)
+        }
+        eventChannel.setStreamHandler(streamHandler)
+    }
+
+    private fun handleMessage(message: String?, reply: BasicMessageChannel.Reply<String>) {
+        val listener = PerCallChannelListener(reply, this)
         try {
             val data = message!!.decodeFromString<ChannelReceiveData>()
             when (data.key) {
-                "unRegister" -> {
-                    NetworkUtil.unRegisterNetworkCallback(this)
-                }
+                "unRegister" -> NetworkUtil.unRegisterNetworkCallback(listener)
+                else -> listener.onError(R.string.commonError)
             }
         } catch (e: Exception) {
-            onError()
+            listener.onError(R.string.commonError)
         }
     }
 
-    override val streamHandler: BaseStreamHandler = NetworkChannelStreamHandler(activity)
+    internal fun replyTo(
+        reply: BasicMessageChannel.Reply<String>,
+        success: Boolean,
+        data: BaseSerializable?,
+        error: Int?,
+    ) {
+        sendReplyTo(reply, success = success, data = data, error = error)
+    }
 
-    init {
-        setupMessageHandler()
-        setupStreamHandler()
+    private class PerCallChannelListener(
+        private val reply: BasicMessageChannel.Reply<String>,
+        private val parent: NetworkChannel,
+    ) : ChannelListener {
+        override fun onSuccess(data: BaseSerializable?) {
+            parent.replyTo(reply, success = true, data = data, error = null)
+        }
+
+        override fun onError(error: Int?) {
+            parent.replyTo(reply, success = false, data = null, error = error)
+        }
     }
 }
 
@@ -45,9 +86,8 @@ private class NetworkChannelStreamHandler(private val activity: Activity) :
         try {
             val data = arguments.toString().decodeFromString<ChannelReceiveData>()
             when (data.key) {
-                "register" -> {
-                    NetworkUtil.registerNetworkCallback(this)
-                }
+                "register" -> NetworkUtil.registerNetworkCallback(this)
+                else -> onError()
             }
         } catch (e: Exception) {
             onError()

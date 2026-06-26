@@ -39,6 +39,11 @@ abstract class BaseMultiChannel(
         messageChannel.setMessageHandler(messageHandler)
     }
 
+    // 새 핸들러가 자체적으로 messageHandler를 등록할 때 사용.
+    protected fun setMessageHandlerDirect(handler: BasicMessageChannel.MessageHandler<String>) {
+        messageChannel.setMessageHandler(handler)
+    }
+
     protected fun setupStreamHandler() {
         eventChannel.setStreamHandler(streamHandler)
     }
@@ -60,8 +65,18 @@ abstract class BaseMultiChannel(
         data: BaseSerializable? = null,
         error: Int? = null,
     ) {
+        sendReplyTo(this.reply, success = success, data = data, error = error)
+    }
+
+    // race-safe reply 헬퍼. closure로 capture한 reply에 응답 가능.
+    protected fun sendReplyTo(
+        reply: BasicMessageChannel.Reply<String>?,
+        success: Boolean,
+        data: BaseSerializable? = null,
+        error: Int? = null,
+    ) {
         try {
-            this.reply?.reply(
+            reply?.reply(
                 ChannelSendData(
                     success = success,
                     data = data?.encodeToJsonElement(),
@@ -69,7 +84,7 @@ abstract class BaseMultiChannel(
                 ).encodeToString()
             )
         } catch (e: Exception) {
-            BaseLog.d("sendReply: ${e.message}")
+            BaseLog.d("sendReplyTo: ${e.message}")
         }
     }
 }
