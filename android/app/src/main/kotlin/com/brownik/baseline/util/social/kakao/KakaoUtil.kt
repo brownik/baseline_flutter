@@ -43,12 +43,13 @@ object KakaoUtil {
             "account_email",
             "name",
         )
+        // 모든 분기에서 token 또는 error 중 하나가 listener에 도달하도록 작성.
+        // token/error 둘 다 nil인 케이스(기기/SDK 버전별 발생 가능)에서도 reply 누락 차단.
         val callback: (OAuthToken?, Throwable?) -> Unit = { token, error ->
-            token?.let {
+            if (token != null) {
                 getMe(token)
-            }
-            error?.let {
-                handleError(it)
+            } else {
+                handleError(error)
             }
         }
         if (UserApiClient.instance.isKakaoTalkLoginAvailable(context)) {
@@ -56,10 +57,10 @@ object KakaoUtil {
                 context,
                 serviceTerms = serviceTerms,
             ) { token, error ->
-                token?.let {
+                if (token != null) {
                     getMe(token)
-                }
-                error?.let {
+                } else {
+                    // KakaoTalk 흐름 실패(cancel 포함) → KakaoAccount fallback.
                     UserApiClient.instance.loginWithKakaoAccount(
                         context,
                         serviceTerms = serviceTerms,
@@ -80,18 +81,17 @@ object KakaoUtil {
 
     private fun getMe(token: OAuthToken?) {
         UserApiClient.instance.me { user, error ->
-            user?.apply {
+            // user != null이면 성공으로 reply. 그 외 모든 케이스(error 포함, nil-nil 포함)는 onError로 reply 보장.
+            if (user != null) {
                 val signInData = SignInData(
                     type = "K",
-                    id = (id ?: "").toString(),
+                    id = (user.id ?: "").toString(),
                     accessToken = token?.accessToken,
-                    name = kakaoAccount?.name ?: "",
-                    email = kakaoAccount?.email ?: "",
+                    name = user.kakaoAccount?.name ?: "",
+                    email = user.kakaoAccount?.email ?: "",
                 )
                 channelListener?.onSuccess(signInData)
-            }
-
-            error?.message?.let {
+            } else {
                 handleError(error)
             }
         }
