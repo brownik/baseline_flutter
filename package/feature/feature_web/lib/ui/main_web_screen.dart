@@ -7,6 +7,7 @@ import 'package:common_model/common/permission/permission_type.dart';
 import 'package:common_model/common/permission/request/request_permission_data.dart';
 import 'package:common_model/common/preferences/preferences_data.dart';
 import 'package:common_model/common/router/router_data.dart';
+import 'package:common_model/common/sign_in/sign_in_data.dart';
 import 'package:common_model/social/share/sns_share_data.dart';
 import 'package:common_model/social/social_type.dart';
 import 'package:common_model/social/type/social_type_data.dart';
@@ -148,19 +149,12 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         },
       ),
       BlocListener<FileDownloadBloc, FileDownloadBlocState>(
+        bloc: _fileDownloadBloc,
         listener: (_, state) async {
-          if (state is FileDownloadWaitState) {
-            if (state.completeData != null) {
-              _fileDownloadBloc.add(
-                FileDownloadUpdateEvent(completeData: state.completeData!),
-              );
-            } else if (state.list.isNotEmpty) {
-              _fileDownloadBloc.add(FileDownloadStartEvent(list: state.list));
-            }
-          } else if (state is FileDownloadErrorState) {
-            _fileDownloadBloc.add(
-              FileDownloadUpdateEvent(errorData: state.errorData),
-            );
+          if (state is FileDownloadErrorState) {
+            CommonToast.makeToast(state.error);
+          } else if (state is FileDownloadBusyState) {
+            CommonToast.makeToast('이미 다운로드가 진행 중입니다.');
           }
         },
       ),
@@ -236,6 +230,13 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
     );
   }
 
+  // ─── Bridge handler 정책 ───────────────────────────────────────────────
+  // - 신규 handler는 `runBridgeHandler('<name>', () async { ... return BridgeResponse.xxx; })` 형태로 작성.
+  //   → timeout, try/catch, 표준 응답 envelope(ok/data/error/reason)이 자동 적용.
+  // - 비동기 작업을 시작했다면 반드시 결과를 return. void(break)는 fire-and-forget 케이스만.
+  // - 외부 stream을 listen하는 경우 onError 핸들러를 반드시 등록(unhandled exception 방지).
+  // - 기존 handler들은 웹과의 응답 형식 계약 호환을 위해 envelope 마이그레이션을 보류.
+  // ───────────────────────────────────────────────────────────────────────
   @override
   Future<dynamic> addJavaScriptHandlerCallback(dynamic data) async {
     super.addJavaScriptHandlerCallback(data);
@@ -279,8 +280,17 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         return await getFcmToken(context);
       case ReceiveBridgeKey.signIn:
         final typeData = SocialTypeData.fromJson(message.data);
-        final signInData = await _signCubit.trySignIn(
+        final socialData = await _signCubit.trySignIn(
           SocialType.getType(typeData.type),
+        );
+
+        final signInData = SignInData(
+          type: typeData.type,
+          email: socialData?.email,
+          id: socialData?.id,
+          name: socialData?.name,
+          token: await getFcmToken(context),
+          accessToken: socialData?.accessToken,
         );
         return signInData;
       case ReceiveBridgeKey.signInSuccess:
@@ -308,20 +318,34 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         final result = await _permissionCubit.requestPermission(
           needPermission.map((type) => type.name).toList(),
         );
-        if (result != null) {
-          if (result.granted) {
-            final response = await _imageCubit.getImageWithString(
-              type: type,
-              limit: receiveData.limit,
-              returnType: receiveData.returnType,
-            );
-
-            return response?.toJson();
-          } else {
-            showPermissionDialog(context, result.deniedList!);
-          }
+        if (result == null) {
+          return {'cancelled': true, 'reason': 'permission_unknown'};
         }
-        break;
+        if (!result.granted) {
+          showPermissionDialog(context, result.deniedList!);
+          return {'cancelled': true, 'reason': 'permission_denied'};
+        }
+
+        try {
+          // process death/HW 지연 대비 최대 2분 가드. timeout 시 웹은 cancelled로 인지.
+          final response = await _imageCubit
+              .getImageWithString(
+                type: type,
+                limit: receiveData.limit,
+                returnType: receiveData.returnType,
+              )
+              .timeout(
+                const Duration(minutes: 2),
+                onTimeout: () => null,
+              );
+          if (response == null) {
+            return {'cancelled': true, 'reason': 'no_image'};
+          }
+          return response.toJson();
+        } catch (e) {
+          BaseLog.debugLog('getImage error: $e');
+          return {'cancelled': true, 'reason': 'error', 'message': e.toString()};
+        }
       case ReceiveBridgeKey.getLocation:
         final serviceEnabled = await GeoLocatorUtil.isLocationServiceEnabled;
         LocationData locationData = LocationData(lat: '0.0', lng: '0.0');
@@ -353,14 +377,68 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         final confirm = await showConfirmDialog(
           dialog: CommonConfirmDialog(content: suggestFileDownload),
         );
-        if (confirm) {
-          _fileDownloadBloc.add(
-            FileDownloadUpdateEvent(
-              newData: downloadData.downloadRequestData(AppConfig.mainUrl),
-            ),
-          );
+        if (!confirm) {
+          return {'confirm': false};
         }
-        break;
+
+        // bloc stream을 구독해 최종 상태를 await로 받아 웹에 결과 전달.
+        final target = downloadData.downloadRequestData(AppConfig.mainUrl);
+        final completer = Completer<Map<String, dynamic>>();
+        late final StreamSubscription sub;
+        sub = _fileDownloadBloc.stream.listen(
+          (state) {
+            if (state is FileDownloadSuccessState && state.data == target) {
+              if (!completer.isCompleted) {
+                completer.complete({'confirm': true, 'success': true});
+              }
+              sub.cancel();
+            } else if (state is FileDownloadErrorState && state.data == target) {
+              if (!completer.isCompleted) {
+                completer.complete({
+                  'confirm': true,
+                  'success': false,
+                  'error': state.error,
+                });
+              }
+              sub.cancel();
+            } else if (state is FileDownloadBusyState &&
+                state.rejected == target) {
+              if (!completer.isCompleted) {
+                completer.complete({
+                  'confirm': true,
+                  'success': false,
+                  'error': 'busy',
+                });
+              }
+              sub.cancel();
+            }
+          },
+          // bloc stream에서 예외가 흐를 경우 unhandled 방지 + 웹에 실패로 응답.
+          onError: (e) {
+            BaseLog.debugLog('fileDownload stream error: $e');
+            if (!completer.isCompleted) {
+              completer.complete({
+                'confirm': true,
+                'success': false,
+                'error': 'stream_error',
+              });
+            }
+            sub.cancel();
+          },
+        );
+        _fileDownloadBloc.add(FileDownloadStartEvent(data: target));
+
+        return completer.future.timeout(
+          const Duration(seconds: 90),
+          onTimeout: () {
+            sub.cancel();
+            return {
+              'confirm': true,
+              'success': false,
+              'error': 'bridge_timeout',
+            };
+          },
+        );
       case ReceiveBridgeKey.putPreference:
         final preferencesData = PreferencesData.fromJson(message.data);
         await _preferencesCubit.putPreferences(
