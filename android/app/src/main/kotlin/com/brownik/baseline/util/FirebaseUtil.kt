@@ -1,3 +1,5 @@
+// Firebase native util. 토큰/원격구성 채널 호출 처리.
+// 변경: race-safe 위해 전역 channelListener 슬롯 제거. caller가 전달한 listener를 callback에서 직접 사용.
 package com.brownik.baseline.util
 
 import android.content.Context
@@ -10,11 +12,8 @@ import com.brownik.baseline.model.firebase.MessagingTokenData
 import com.brownik.baseline.util.extension.decodeFromString
 import com.brownik.baseline.util.listener.ChannelListener
 import com.brownik.baseline.R
-import kotlin.onSuccess
 
 object FirebaseUtil {
-
-    var channelListener: ChannelListener? = null
 
     private var analytics: FirebaseAnalytics? = null
     private var crashlytics: FirebaseCrashlytics? = null
@@ -28,20 +27,18 @@ object FirebaseUtil {
         key: String,
         listener: ChannelListener
     ) {
-        channelListener = listener
         FirebaseRemoteConfig.getInstance().apply {
             setConfigSettingsAsync(
                 remoteConfigSettings {
                     minimumFetchIntervalInSeconds = 0
                 }
             )
-            fetchAndActivate().addOnCompleteListener {
-                if (it.isSuccessful) {
+            fetchAndActivate().addOnCompleteListener { task ->
+                if (task.isSuccessful) {
                     val result = getString(key).decodeFromString<T>()
-
-                    channelListener?.onSuccess(result)
+                    listener.onSuccess(result)
                 } else {
-                    channelListener?.onError(R.string.remoteConfigUnDefineError)
+                    listener.onError(R.string.remoteConfigUnDefineError)
                 }
             }
         }
@@ -50,14 +47,9 @@ object FirebaseUtil {
     fun getToken(
         listener: ChannelListener
     ) {
-        channelListener = listener
-        FirebaseMessaging.getInstance().token.apply {
-            addOnSuccessListener {
-                channelListener?.onSuccess(MessagingTokenData(it))
-            }
-            addOnFailureListener {
-                channelListener?.onError(R.string.fcmTokenError)
-            }
-        }
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { listener.onSuccess(MessagingTokenData(it)) }
+            .addOnFailureListener { listener.onError(R.string.fcmTokenError) }
+            .addOnCanceledListener { listener.onError(R.string.fcmTokenError) }
     }
 }

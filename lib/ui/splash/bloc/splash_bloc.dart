@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:common_base/bloc/base_bloc.dart';
@@ -18,8 +19,8 @@ import 'package:core_data/usecase/firebase/get_remote_config_use_case.dart';
 import 'package:core_data/usecase/firebase/get_token_use_case.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:baseline/ui/splash/bloc/splash_bloc_event.dart';
-import 'package:baseline/ui/splash/bloc/splash_bloc_state.dart';
+import 'package:maeul_e/ui/splash/bloc/splash_bloc_event.dart';
+import 'package:maeul_e/ui/splash/bloc/splash_bloc_state.dart';
 
 @lazySingleton
 class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
@@ -87,11 +88,16 @@ class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
     Map<String, String> serverList = AppConfig.serverList;
     try {
       if (servers is Success) {
-        serverList = servers.data!.map((key, value) => MapEntry(
-              key,
-              value.toString(),
-            ))
-          ..remove('classType');
+        servers.data!.map((key, value) {
+          if (key == 'baseServer') {
+            serverList[key] = value.toString();
+          } else {
+            (value as Map<String, String>).forEach((devKey, devValue) {
+              serverList[devKey] = devValue.toString();
+            });
+          }
+        });
+        serverList.remove('classType');
       }
     } catch (e) {}
     emit(
@@ -116,13 +122,13 @@ class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
   ) async {
     emit(SplashCheckNotificationPermissionState());
     String check = 'n';
-    await _getPreferencesUseCase.invoke('checkNotification', 'n').then(
-      (result) {
-        if (result is Success) {
-          check = PreferencesData.fromJson(result.data!).value;
-        }
-      },
-    );
+    await _getPreferencesUseCase.invoke('checkNotification', 'n').then((
+      result,
+    ) {
+      if (result is Success) {
+        check = PreferencesData.fromJson(result.data!).value;
+      }
+    });
     final result = await _requestPermissionUseCase
         .invoke(event.types.map((type) => type.name).toList())
         .then(
@@ -156,16 +162,13 @@ class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
   Future<SplashBlocState> _checkUpdate() async {
     String path = '';
     if (Platform.isAndroid) {
-      path = 'https://play.google.com/store/apps/details?id=$bundleId&gl=US';
+      path =
+          'https://play.google.com/store/apps/details?id=$androidBundleId&gl=US';
     } else if (Platform.isIOS) {
-      path = Uri.https(
-        'itunes.apple.com',
-        '/lookup',
-        {
-          'bundleId': bundleId,
-          'country': 'kr',
-        },
-      ).toString();
+      path = Uri.https('itunes.apple.com', '/lookup', {
+        'bundleId': iOSBundleId,
+        'country': 'kr',
+      }).toString();
     }
     final appVersion = AppConfig.packageInfo.versionName;
     if (appVersion.isNotEmpty) {
@@ -176,19 +179,26 @@ class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
     }
   }
 
-  Future<SplashBlocState> getFcmToken() async =>
-      await _getTokenUseCase.invoke().then(
-        (state) {
-          if (state is Success) {
-            final data = TokenData.fromJson(state.data!);
-            return SplashSuccessTokenState(token: data.token);
-          } else if (state is Error) {
-            return SplashErrorTokenState(error: state.error);
-          } else {
-            return SplashErrorTokenState();
-          }
-        },
-      );
+  Future<SplashBlocState> getFcmToken() async {
+    // native가 reply를 누락(iOS APNs 미등록 nil-nil 등)하면 Future가 영원히 pending되는 것을 차단.
+    try {
+      final state = await _getTokenUseCase.invoke().timeout(
+            const Duration(seconds: 15),
+          );
+      if (state is Success) {
+        final data = TokenData.fromJson(state.data!);
+        return SplashSuccessTokenState(token: data.token);
+      } else if (state is Error) {
+        return SplashErrorTokenState(error: state.error);
+      } else {
+        return SplashErrorTokenState();
+      }
+    } on TimeoutException {
+      return SplashErrorTokenState(error: 'token_timeout');
+    } catch (e) {
+      return SplashErrorTokenState(error: e.toString());
+    }
+  }
 
   void _completeInitialEvent(
     SplashCompleteInitialEvent event,

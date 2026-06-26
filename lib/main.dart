@@ -12,15 +12,19 @@ import 'injection/di.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  configureDependencies();
+  // configureDependencies()는 Future. await하지 않으면 외부 모듈 등록이 완료되기 전에
+  // 아래 BlocProvider.value(GetIt.I<...>()) 즉시 평가가 일어나 'not registered' 에러 발생.
+  await configureDependencies();
   Bloc.observer = CustomBlocObserver();
   _init();
   runApp(
     MultiBlocProvider(
+      // lazySingleton(AppLinkBloc, PreferencesCubit, PermissionCubit)은 .value 로 주입.
+      // root에서만 사용해 사실상 안전하지만, lazySingleton의 close 위험을 코드 차원에서 차단.
       providers: [
-        BlocProvider(create: (_) => GetIt.I<AppLinkBloc>()),
-        BlocProvider(create: (_) => GetIt.I<PreferencesCubit>()),
-        BlocProvider(create: (_) => GetIt.I<PermissionCubit>()),
+        BlocProvider.value(value: GetIt.I<AppLinkBloc>()),
+        BlocProvider.value(value: GetIt.I<PreferencesCubit>()),
+        BlocProvider.value(value: GetIt.I<PermissionCubit>()),
       ],
       child: MaterialApp.router(routerConfig: RouterUtil.router),
     ),

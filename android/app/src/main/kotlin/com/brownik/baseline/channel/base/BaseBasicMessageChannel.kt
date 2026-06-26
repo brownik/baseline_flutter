@@ -31,6 +31,11 @@ abstract class BaseBasicMessageChannel(
         messageChannel.setMessageHandler(messageHandler)
     }
 
+    // 새 핸들러가 자체적으로 messageHandler를 등록할 때 사용. base의 setupMessageHandler를 우회.
+    protected fun setMessageHandlerDirect(handler: BasicMessageChannel.MessageHandler<String>) {
+        messageChannel.setMessageHandler(handler)
+    }
+
     override fun onSuccess(data: BaseSerializable?) {
         sendReply(success = true, data = data)
     }
@@ -48,8 +53,19 @@ abstract class BaseBasicMessageChannel(
         data: BaseSerializable? = null,
         error: Int? = null,
     ) {
+        sendReplyTo(this.reply, success = success, data = data, error = error)
+    }
+
+    // race-safe reply 헬퍼. this.reply 슬롯이 덮어써져도 호출 시점에 capture된 reply로 응답 가능.
+    // 새 채널/handler가 closure로 reply를 capture해서 사용할 때 호출.
+    protected fun sendReplyTo(
+        reply: BasicMessageChannel.Reply<String>?,
+        success: Boolean,
+        data: BaseSerializable? = null,
+        error: Int? = null,
+    ) {
         try {
-            this.reply?.reply(
+            reply?.reply(
                 ChannelSendData(
                     success = success,
                     data = data?.encodeToJsonElement(),
@@ -57,7 +73,7 @@ abstract class BaseBasicMessageChannel(
                 ).encodeToString()
             )
         } catch (e: Exception) {
-            BaseLog.d("sendReply: ${e.message}")
+            BaseLog.d("sendReplyTo: ${e.message}")
         }
     }
 }

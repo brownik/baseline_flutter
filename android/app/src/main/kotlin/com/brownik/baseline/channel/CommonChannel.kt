@@ -1,3 +1,5 @@
+// Common native channel. 메시지 수신 시점의 reply를 closure로 capture하여 per-call listener로
+// 전달. 권한 결과는 PermissionUtil이 비동기로 통보하므로 진행 중인 reply를 별도 슬롯에 보관.
 package com.brownik.baseline.channel
 
 import android.app.Activity
@@ -5,12 +7,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
-import androidx.core.net.toUri
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.BasicMessageChannel
 import io.flutter.plugin.common.BasicMessageChannel.MessageHandler
 import com.brownik.baseline.R
 import com.brownik.baseline.channel.base.BaseBasicMessageChannel
-import com.brownik.baseline.model.common.LinkData
+import com.brownik.baseline.model.BaseSerializable
+import com.brownik.baseline.model.LinkData
 import com.brownik.baseline.model.common.channel.ChannelReceiveData
 import com.brownik.baseline.model.common.`package`.PackageInfoData
 import com.brownik.baseline.model.common.permission.RequestPermissionData
@@ -21,79 +24,90 @@ import com.brownik.baseline.util.PreferencesUtil
 import com.brownik.baseline.util.extension.decodeFromString
 import com.brownik.baseline.util.extension.deserialization
 import com.brownik.baseline.util.extension.encodeToJsonElement
+import com.brownik.baseline.util.listener.ChannelListener
 import com.brownik.baseline.util.listener.PermissionResultListener
+import androidx.core.net.toUri
 
 class CommonChannel(
     private val activity: Activity,
     flutterEngine: FlutterEngine
 ) : BaseBasicMessageChannel(flutterEngine, activity, "COMMON_CHANNEL"), PermissionResultListener {
 
-    override val messageHandler = MessageHandler { message, reply ->
-        this.reply = reply
-        try {
-            val data = message!!.decodeFromString<ChannelReceiveData>()
-            when (data.key) {
-                "getPackageInfo" -> {
-                    handleGetPackageInfo()
-                }
+    override val messageHandler = MessageHandler<String> { _, _ -> /* no-op, see init */ }
 
-                "requestPermission" -> {
-                    val permissionData = data.data!!.deserialization<RequestPermissionData>()
-                    PermissionUtil.checkPermission(
-                        activity = activity,
-                        permissionNames = permissionData.permissionNames.toTypedArray(),
-                        listener = this,
-                    )
-                }
+    // 권한 요청의 native 콜백(onRequestPermissionsResult)은 비동기. 해당 요청의 reply만 별도 보관.
+    private var pendingPermissionReply: BasicMessageChannel.Reply<String>? = null
 
-                "openSettings" -> {
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        this.data = Uri.fromParts("package", activity.packageName, null)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    activity.startActivity(intent)
-                }
-
-                "openExternalLink" -> {
-                    val linkData = data.data!!.deserialization<LinkData>()
-                    val intent = Intent(Intent.ACTION_VIEW).setData(linkData.url.toUri())
-                    activity.startActivity(intent)
-                }
-
-                "putPreferences" -> {
-                    handlePutPreferences(data)
-                }
-
-                "getPreferences" -> {
-                    handleGetPreferences(data)
-                }
-            }
-        } catch (e: Exception) {
-            onError()
+    init {
+        setMessageHandlerDirect { message, reply ->
+            handleMessage(message, reply)
         }
     }
 
-    init {
-        setupMessageHandler()
+    private fun handleMessage(message: String?, reply: BasicMessageChannel.Reply<String>) {
+        val listener = PerCallChannelListener(reply, this)
+        try {
+            val data = message!!.decodeFromString<ChannelReceiveData>()
+            when (data.key) {
+                "getPackageInfo" -> handleGetPackageInfo(listener)
+                "requestPermission" -> handleRequestPermission(data, reply)
+                "openSettings" -> handleOpenSettings(listener)
+                "openExternalLink" -> handleOpenExternalLink(data, listener)
+                "putPreferences" -> handlePutPreferences(data, listener)
+                "getPreferences" -> handleGetPreferences(data, listener)
+                else -> listener.onError()
+            }
+        } catch (e: Exception) {
+            listener.onError()
+        }
     }
 
-    private fun handlePutPreferences(data: ChannelReceiveData) {
+    private fun handleRequestPermission(
+        data: ChannelReceiveData,
+        reply: BasicMessageChannel.Reply<String>
+    ) {
+        val permissionData = data.data!!.deserialization<RequestPermissionData>()
+        pendingPermissionReply = reply
+        PermissionUtil.checkPermission(
+            activity = activity,
+            permissionNames = permissionData.permissionNames.toTypedArray(),
+            listener = this,
+        )
+    }
+
+    private fun handleOpenSettings(listener: ChannelListener) {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            this.data = Uri.fromParts("package", activity.packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        activity.startActivity(intent)
+        listener.onSuccess()
+    }
+
+    private fun handleOpenExternalLink(data: ChannelReceiveData, listener: ChannelListener) {
+        val linkData = data.data!!.deserialization<LinkData>()
+        val intent = Intent(Intent.ACTION_VIEW).setData(linkData.url.toUri())
+        activity.startActivity(intent)
+        listener.onSuccess()
+    }
+
+    private fun handlePutPreferences(data: ChannelReceiveData, listener: ChannelListener) {
         val prefData = data.data!!.deserialization<PreferencesData>()
         val result = PreferencesUtil.put(
             key = prefData.key,
             value = prefData.value.toString()
         )
-        if (result) onSuccess() else onError(error = R.string.preferencesError)
+        if (result) listener.onSuccess() else listener.onError(R.string.preferencesError)
     }
 
-    private fun handleGetPreferences(data: ChannelReceiveData) {
+    private fun handleGetPreferences(data: ChannelReceiveData, listener: ChannelListener) {
         val prefData = data.data!!.deserialization<PreferencesData>()
         val value = PreferencesUtil.get(
             key = prefData.key,
             default = prefData.defaultValue.toString()
         ).replace("\"", "")
 
-        onSuccess(
+        listener.onSuccess(
             PreferencesData(
                 key = prefData.key,
                 value = value.encodeToJsonElement()
@@ -101,9 +115,9 @@ class CommonChannel(
         )
     }
 
-    private fun handleGetPackageInfo() {
+    private fun handleGetPackageInfo(listener: ChannelListener) {
         val packageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
-        onSuccess(
+        listener.onSuccess(
             PackageInfoData(
                 packageName = packageInfo.packageName,
                 versionName = packageInfo.versionName ?: "",
@@ -113,19 +127,13 @@ class CommonChannel(
     }
 
     override fun onPermissionGranted() {
-        onSuccess(
-            ResultPermissionData(
-                granted = true
-            ),
-        )
+        replyPermission(success = true, data = ResultPermissionData(granted = true))
     }
 
     override fun onPermissionDenied(deniedList: List<String>) {
-        onSuccess(
-            ResultPermissionData(
-                granted = false,
-                deniedList = deniedList
-            ),
+        replyPermission(
+            success = true,
+            data = ResultPermissionData(granted = false, deniedList = deniedList)
         )
     }
 
@@ -145,6 +153,34 @@ class CommonChannel(
             onPermissionDenied(deniedList.toList())
         } else {
             onPermissionGranted()
+        }
+    }
+
+    private fun replyPermission(success: Boolean, data: BaseSerializable) {
+        val reply = pendingPermissionReply ?: return
+        pendingPermissionReply = null
+        replyTo(reply, success = success, data = data, error = null)
+    }
+
+    internal fun replyTo(
+        reply: BasicMessageChannel.Reply<String>,
+        success: Boolean,
+        data: BaseSerializable?,
+        error: Int?,
+    ) {
+        sendReplyTo(reply, success = success, data = data, error = error)
+    }
+
+    private class PerCallChannelListener(
+        private val reply: BasicMessageChannel.Reply<String>,
+        private val parent: CommonChannel,
+    ) : ChannelListener {
+        override fun onSuccess(data: BaseSerializable?) {
+            parent.replyTo(reply, success = true, data = data, error = null)
+        }
+
+        override fun onError(error: Int?) {
+            parent.replyTo(reply, success = false, data = null, error = error)
         }
     }
 }

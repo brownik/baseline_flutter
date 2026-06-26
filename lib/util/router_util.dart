@@ -71,13 +71,15 @@ class RouterUtil {
             path: RouterData.mainWeb.path,
             pageBuilder: (_, __) => CustomTransitionPage(
               child: MultiBlocProvider(
+                // lazySingleton(MainWebCubit, FileDownloadBloc, ShareCubit)은 .value 로 주입.
+                // BlocProvider(create:) 사용 시 화면 pop에서 인스턴스가 close되어 다른 화면이 영향받음.
                 providers: [
-                  BlocProvider(create: (_) => GetIt.I<MainWebCubit>()),
+                  BlocProvider.value(value: GetIt.I<MainWebCubit>()),
                   BlocProvider(create: (_) => GetIt.I<SignCubit>()),
                   BlocProvider(create: (_) => GetIt.I<ImageCubit>()),
-                  BlocProvider(create: (_) => GetIt.I<FileDownloadBloc>()),
+                  BlocProvider.value(value: GetIt.I<FileDownloadBloc>()),
                   BlocProvider(create: (_) => GetIt.I<OpenMapCubit>()),
-                  BlocProvider(create: (_) => GetIt.I<ShareCubit>()),
+                  BlocProvider.value(value: GetIt.I<ShareCubit>()),
                 ],
                 child: MainWebScreen(key: _baseScreenKey),
               ),
@@ -92,7 +94,7 @@ class RouterUtil {
               return CustomTransitionPage(
                 child: MultiBlocProvider(
                   providers: [
-                    BlocProvider(create: (_) => GetIt.I<FileDownloadBloc>()),
+                    BlocProvider.value(value: GetIt.I<FileDownloadBloc>()),
                     BlocProvider(
                       create: (_) =>
                       GetIt.I<ImageViewerCubit>()..setItemList(itemList),

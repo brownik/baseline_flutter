@@ -1,3 +1,4 @@
+// EventChannel StreamHandler 베이스. Main scope를 handler 단위로 1개 보유해 leak 차단.
 package com.brownik.baseline.channel.base
 
 import android.app.Activity
@@ -5,6 +6,7 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.EventChannel.EventSink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.brownik.baseline.model.BaseSerializable
 import com.brownik.baseline.model.common.channel.ChannelSendData
@@ -15,6 +17,9 @@ import com.brownik.baseline.util.listener.ChannelListener
 abstract class BaseStreamHandler(private val activity: Activity) : EventChannel.StreamHandler,
     ChannelListener {
     protected var eventSink: EventSink? = null
+
+    // 이벤트 emit용 단일 main scope. 매 sendEvent마다 새 scope를 만들지 않음.
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     override fun onSuccess(data: BaseSerializable?) {
         sendEvent(success = true, data = data)
@@ -29,7 +34,7 @@ abstract class BaseStreamHandler(private val activity: Activity) : EventChannel.
         data: BaseSerializable? = null,
         error: Int? = null,
     ) {
-        CoroutineScope(Dispatchers.Main).launch {
+        scope.launch {
             eventSink?.success(
                 ChannelSendData(
                     success = success,

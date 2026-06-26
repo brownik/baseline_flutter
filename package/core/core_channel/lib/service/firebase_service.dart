@@ -1,3 +1,4 @@
+// Native FIREBASE_CHANNEL 호출 service. channel 인스턴스는 1회 생성하여 재사용.
 import 'dart:async';
 
 import 'package:common_model/common/channel/send/channel_send_data.dart';
@@ -10,10 +11,8 @@ import 'package:injectable/injectable.dart';
 class FirebaseService {
   static const String CHANNEL = 'FIREBASE_CHANNEL';
 
-  BasicMessageChannel get _basicMessageChannel => BasicMessageChannel(
-    CHANNEL,
-    StringCodec(),
-  );
+  final BasicMessageChannel<String> _basicMessageChannel =
+      const BasicMessageChannel(CHANNEL, StringCodec());
 
   Future<ResultState> getToken(ChannelSendData data) =>
       _basicMessageChannel.sendAndReceive(data);

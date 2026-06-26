@@ -23,8 +23,7 @@ class FileChannel(
     }
 }
 
-private class FileChannelStreamHandler(private val activity: Activity) :
-    BaseStreamHandler(activity) {
+private class FileChannelStreamHandler(private val activity: Activity) : BaseStreamHandler(activity) {
 
     override fun onListen(arguments: Any?, eventSink: EventChannel.EventSink?) {
         this.eventSink = eventSink
@@ -41,6 +40,7 @@ private class FileChannelStreamHandler(private val activity: Activity) :
                         this
                     )
                 }
+                else -> onError()
             }
         } catch (e: Exception) {
             onError()
