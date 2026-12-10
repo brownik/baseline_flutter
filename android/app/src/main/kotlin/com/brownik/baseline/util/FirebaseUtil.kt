@@ -35,8 +35,13 @@ object FirebaseUtil {
             )
             fetchAndActivate().addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    val result = getString(key).decodeFromString<T>()
-                    listener.onSuccess(result)
+                    // 값이 없거나(빈 문자열) 형식이 다르면 비동기 콜백에서 예외가 나 앱이 종료되므로 에러로 응답한다.
+                    val result = runCatching { getString(key).decodeFromString<T>() }.getOrNull()
+                    if (result != null) {
+                        listener.onSuccess(result)
+                    } else {
+                        listener.onError(R.string.remoteConfigUnDefineError)
+                    }
                 } else {
                     listener.onError(R.string.remoteConfigUnDefineError)
                 }
