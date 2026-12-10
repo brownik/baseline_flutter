@@ -65,16 +65,18 @@ baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되
 결정 사항: git upstream merge 방식, 웹 계약은 프로젝트별 설정으로 유지, baseline 먼저 → dobanjang → donggucollect 순서.
 
 ## A. 정책 전수 검토
+- [x] 정책 조사 완료 (review-findings.md P2)
 - [ ] Android: targetSdk 36 동작 변경(edge-to-edge 강제, predictive back, 대화면 방향/크기 제한 무시), 권한 정책(사진·동영상, foreground service), 16KB
 - [ ] Google Play: Zero-Tap Sign-In 복원(2027-04 필수), 메모리·DEX 최적화(2027-02-15), Core Vitals
 - [ ] iOS/App Store: UIScene(완료), Privacy Manifest(완료), SDK 최소 요건, 계정 삭제, Sign in with Apple, ATS
 - [ ] 결과를 context-notes에 정리하고 baseline 반영 항목 확정
 
 ## B. baseline 소스 전수 점검
-- [ ] Dart common/core, feature/lib, Kotlin, Swift 영역별 리뷰
+- [x] Dart common/core, feature/lib, Kotlin, Swift 영역별 리뷰 → review-findings.md
 - [ ] Dart↔네이티브↔웹 인터페이스(채널 키, 모델 필드, 브리지 키) 일관성 검증
-- [ ] 확인된 버그 4건 수정 (SocialType name/code, AnyCodable, NaverUtil toInt, splash.png)
-- [ ] 리뷰 결과 수정 (논리 단위 커밋)
+- [x] 확인된 버그 4건 수정 (SocialType name/code, AnyCodable, NaverUtil toInt, splash.png)
+- [x] 실행 확인으로 발견한 P0 3건 수정 (splash 회귀, provider 누락, Remote Config 크래시)
+- [ ] review-findings.md P1/P2 수정 (논리 단위 커밋, 수정마다 에뮬레이터 실행 확인)
 
 ## C. 동기화 구조 개편
 - [ ] 프로젝트 고유 값 분리: Android project.properties, iOS Project.xcconfig, Dart project_config (baseline은 템플릿만)

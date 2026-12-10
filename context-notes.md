@@ -78,3 +78,10 @@
 - dongdong_e: FCMService manifest 미등록(추정), README가 무관한 문서로 덮어써짐(미커밋), 네이버 지도 키 두 곳 불일치
 - donggucollect·dobanjang: debug AndroidManifest가 구 main manifest 전체 사본 → 정리한 권한이 debug에 재병합
 - nudesk: iOSBundleId 오타(helpdes), Info.plist에 dobanjang URLName 잔재, Google URL scheme 값이 API key로 보임
+
+## 소스 점검과 실행 검증 (2026-12-10)
+- 이전 단계는 빌드만 확인하고 실행하지 않아 splash 회귀(2a8dbfa)를 놓쳤다. 이후 수정은 에뮬레이터(doran_test, API 35 google_apis)에서 실제 실행으로 확인한다. iOS 시뮬레이터는 FCM 토큰이 없어 splash 토큰 단계에서 멈추므로 Android 에뮬레이터로 메인 진입을 확인한다.
+- 연결된 실기기(R3CR90SM3MR)는 사용자 기기라 사용하지 않았다.
+- 실행 확인 결과 baseline은 이번 수정 전까지 실행 즉시 멈추거나(splash) 크래시(Remote Config, MainWebScreen provider)하는 상태였다.
+- 리뷰 결과 전체는 review-findings.md에 우선순위별로 정리했다.
+- 정책 조사 핵심 일정: Play 메모리·DEX 2027-02-15, 위치 권한 개정 2027-01-27, Zero-Tap 복원·대화면 Tier 3·Apple iOS 27 SDK 2027-04, Android API 37 target 2027-08.
