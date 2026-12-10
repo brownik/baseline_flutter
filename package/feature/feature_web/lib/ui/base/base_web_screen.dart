@@ -44,7 +44,10 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
         onReceivedHttpAuthRequest(challenge),
     onJsAlert: (_, request) => onJsAlert(request),
     onJsConfirm: (_, request) => onJsConfirm(request),
-    onDownloadStartRequest: (_, request) => onDownloadStartRequest(request),
+    onDownloadStarting: (_, request) {
+      onDownloadStartRequest(request);
+      return null;
+    },
     onUpdateVisitedHistory: (_, uri, isReload) =>
         onUpdateVisitedHistory(uri, isReload),
     onConsoleMessage: (_, message) => onConsoleMessage(message),
@@ -124,8 +127,6 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     horizontalScrollBarEnabled: true,
     // DOM 저장소
     domStorageEnabled: true,
-    // 웹뷰 로드 시 캐시 삭제
-    clearCache: false,
     // 캐시, 저장소 사용
     incognito: false,
     // 서트파티 쿠키 허용

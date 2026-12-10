@@ -112,8 +112,6 @@ class SubWebDialog<T> extends BaseDialog {
     horizontalScrollBarEnabled: true,
     // DOM 저장소
     domStorageEnabled: true,
-    // 웹뷰 로드 시 캐시 삭제
-    clearCache: false,
     // 캐시, 저장소 사용
     incognito: false,
     // 서트파티 쿠키 허용
