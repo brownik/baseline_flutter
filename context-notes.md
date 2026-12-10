@@ -90,3 +90,10 @@
 - 브리지 형식(web→app 응답, app→web postMessage)과 저장소 값 타입은 모든 하위 프로젝트에서 동일하고 운영 중인 웹이 의존한다.
 - 2a8dbfa에서 sendBridge를 JSON 객체 postMessage로 바꿨던 것을 되돌렸다 (5개 프로젝트 모두 `postMessage("${data.toString()}")`).
 - baseline 수정 시 웹으로 나가는 형식, 브리지 key 이름, 응답 형태를 바꾸지 않는다. 바꿔야 하면 하위 프로젝트 코드와 대조하고 사용자에게 먼저 확인한다.
+
+### 브리지 key·data model은 프로젝트 소유 (2026-12-10, 사용자 결정)
+- 웹↔앱 브리지(ReceiveBridgeKey/SendBridgeKey, 웹과 주고받는 data model, key별 handler)는 프로젝트마다 조금씩 다르므로 프로젝트 기준으로 둔다.
+- baseline은 앱 내부(Dart↔네이티브 채널, 네이티브 기능, WebView 골격, 공통 UI/유틸)를 소유하고, 기능 결과를 baseline 모델로 제공한다.
+- 프로젝트 handler가 baseline 결과를 자기 웹 형식으로 변환한다 (adapter). 예: 로그인 결과 → dongdong_e는 `login` key + snsType/snsId.
+- baseline에는 브리지 파일의 기본 템플릿만 두고, 새 프로젝트 생성 시 복사 후에는 baseline이 갱신하지 않는다.
+- 현재 baseline의 브리지 코드(main_web_screen switch, bridge key enum, 웹용 모델)를 고치는 P1 수정은 "기본 템플릿"에 대한 수정으로 본다. 하위 프로젝트에 자동 전파되지 않는다.

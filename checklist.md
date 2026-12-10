@@ -82,8 +82,9 @@ baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되
 - [ ] 프로젝트 고유 값 분리: Android project.properties, iOS Project.xcconfig, Dart project_config (baseline은 템플릿만)
 - [ ] 네이티브 코드 패키지 고정 (namespace 고정, applicationId만 프로젝트별)
 - [ ] iOS 폴더 동기화 그룹 전환 (Swift 파일 추가가 pbxproj 변경을 유발하지 않도록)
-- [ ] 확장 지점: 브리지 핸들러, 라우트, DI, 네이티브 채널을 프로젝트 쪽에서 등록
-- [ ] 웹 계약 설정화: 브리지 키 이름, 소셜 타입 코드, postMessage 형식, 서버 응답 스키마
+- [ ] 브리지 계층을 프로젝트 소유로 분리: bridge key enum, 웹용 data model, key별 handler (baseline은 기본 템플릿만, 생성 후 갱신 안 함)
+- [ ] baseline 기능은 baseline 모델로 제공, 프로젝트 handler가 웹 형식으로 변환 (adapter)
+- [ ] 확장 지점: 라우트, DI, 네이티브 채널을 프로젝트 쪽에서 등록
 - [ ] 마이그레이션 가이드와 sync 스크립트 갱신
 
 ## D. Zero-Tap Sign-In 복원 기반
