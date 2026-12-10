@@ -26,4 +26,7 @@ class SocialChannelDataSourceImpl implements SocialChannelDataSource {
 
   @override
   Future<ResultState> openMap(ChannelSendData data) => _service.openMap(data);
+
+  @override
+  Future<ResultState> openNavi(ChannelSendData data) => _service.openNavi(data);
 }

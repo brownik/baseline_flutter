@@ -9,4 +9,6 @@ abstract class SocialRepository {
   Future<ResultState> share(ChannelSendData data);
 
   Future<ResultState> openMap(ChannelSendData data);
+
+  Future<ResultState> openNavi(ChannelSendData data);
 }

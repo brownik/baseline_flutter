@@ -33,4 +33,7 @@ class SocialService {
 
   Future<ResultState> openMap(ChannelSendData data) =>
       _basicMessageChannel.sendAndReceive(data);
+
+  Future<ResultState> openNavi(ChannelSendData data) =>
+      _basicMessageChannel.sendAndReceive(data);
 }

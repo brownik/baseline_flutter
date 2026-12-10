@@ -26,4 +26,8 @@ class SocialRepositoryImpl implements SocialRepository {
   @override
   Future<ResultState> openMap(ChannelSendData data) =>
       _datasource.openMap(data);
+
+  @override
+  Future<ResultState> openNavi(ChannelSendData data) =>
+      _datasource.openNavi(data);
 }
