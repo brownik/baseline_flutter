@@ -54,17 +54,27 @@ object NetworkUtil {
         }
     }
 
+    // networkCallback은 싱글턴이라 엔진 재생성(restart) 시 해제 없이 다시 등록하면 예외가 난다.
+    private var isRegistered = false
+
     fun registerNetworkCallback(
         listener: ChannelListener
     ) {
         channelListener = listener
+        if (isRegistered) {
+            runCatching { manager?.unregisterNetworkCallback(networkCallback) }
+        }
         manager?.registerDefaultNetworkCallback(networkCallback)
+        isRegistered = true
     }
 
     fun unRegisterNetworkCallback(
         listener: ChannelListener
     ) {
-        channelListener = listener
-        manager?.unregisterNetworkCallback(networkCallback)
+        if (isRegistered) {
+            runCatching { manager?.unregisterNetworkCallback(networkCallback) }
+            isRegistered = false
+        }
+        if (channelListener === listener) channelListener = null
     }
 }

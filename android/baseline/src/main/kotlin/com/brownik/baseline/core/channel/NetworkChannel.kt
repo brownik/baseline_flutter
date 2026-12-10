@@ -47,7 +47,11 @@ class NetworkChannel(
         try {
             val data = message!!.decodeFromString<ChannelReceiveData>()
             when (data.key) {
-                "unRegister" -> NetworkUtil.unRegisterNetworkCallback(listener)
+                "unRegister" -> {
+                    NetworkUtil.unRegisterNetworkCallback(listener)
+                    // Dart는 이 호출의 응답을 기다린다 (응답이 없으면 15초 timeout)
+                    listener.onSuccess()
+                }
                 else -> listener.onError(R.string.commonError)
             }
         } catch (e: Exception) {
