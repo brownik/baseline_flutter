@@ -79,14 +79,17 @@ baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되
 - [ ] review-findings.md P1/P2 수정 (논리 단위 커밋, 수정마다 에뮬레이터 실행 확인)
 
 ## C. 동기화 구조 개편
-- [ ] 프로젝트 고유 값 분리: Android project.properties, iOS Project.xcconfig, Dart project_config (baseline은 템플릿만)
-- [ ] 네이티브 코드 패키지 고정 (namespace 고정, applicationId만 프로젝트별)
-- [ ] iOS 폴더 동기화 그룹 전환 (Swift 파일 추가가 pbxproj 변경을 유발하지 않도록)
-- [ ] 브리지 계층을 프로젝트 소유로 분리: bridge key enum, 웹용 data model, key별 handler (baseline은 기본 템플릿만, 생성 후 갱신 안 함)
-- [ ] splash를 프로젝트 소유로 분리 (baseline은 단계별 use case + 기본 템플릿)
+- [x] 프로젝트 고유 값 분리: Android project.properties, iOS Project.xcconfig, Dart project_values.dart
+- [x] Android 공통 코드를 baseline 라이브러리 모듈로 분리 (배포된 앱 패키지는 그대로, 사용자 결정)
+- [x] iOS 폴더 동기화 그룹 전환 + ProjectHooks
+- [x] 브리지 계층을 프로젝트 소유로 분리 (lib/project/main_web)
+- [x] splash를 프로젝트 소유로 분리 (lib/project/splash)
 - [ ] baseline 기능은 baseline 모델로 제공, 프로젝트 handler가 웹 형식으로 변환 (adapter)
-- [ ] 확장 지점: 라우트, DI, 네이티브 채널을 프로젝트 쪽에서 등록
-- [ ] 마이그레이션 가이드와 sync 스크립트 갱신
+- [x] 확장 지점: 라우트, DI(initProject), 네이티브 채널(Android override, iOS ProjectHooks)
+- [x] main/di/router 표준화 (STRUCTURE_STANDARD.md)
+- [x] merge 보호 규칙 (.gitattributes merge=ours) 및 동작 확인
+- [x] sync/setup/rename 스크립트 갱신 (fresh clone → rename → 양 플랫폼 빌드 확인)
+- [ ] 기존 프로젝트 마이그레이션 가이드
 
 ## D. Zero-Tap Sign-In 복원 기반
 - [ ] 네이티브: Credential Manager(create/get/clear), BackupAgent.onRestoreFinished, 첫 실행 fallback

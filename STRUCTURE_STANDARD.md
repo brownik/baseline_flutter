@@ -141,7 +141,31 @@ final projectRoutes = ProjectRoutes(
 - 라우트 경로: baseline 경로는 `RouterData`(baseline), 프로젝트 경로는 `lib/project`의 상수로 분리 (현재는 프로젝트가 공유 enum `RouterData`에 직접 추가해 충돌)
 - 메인 웹 화면 공통 provider: lazySingleton은 `.value`, factory는 `create` (baseline 등록 방식 기준으로 통일)
 
-## 5. 아직 정하지 않은 것 (다음 단계)
-- 브리지 handler를 프로젝트로 넘기는 방식 (MainWebScreen이 프로젝트 BridgeHandler에 위임)
-- 고유 값 파일 형식 (Android `project.properties`, iOS `Project.xcconfig`, Dart 설정)
-- 기존 프로젝트의 SignBloc/ImageBloc 등 baseline에서 바뀐 클래스를 프로젝트 브리지에서 어떻게 맞출지 (프로젝트 적용 단계에서 프로젝트별로 처리)
+## 5. 프로젝트 고유 값 파일
+
+| 파일 | 내용 |
+|---|---|
+| `android/project.properties` | applicationId, versionCode/Name, 앱 이름, APK 이름, scheme, 카카오/네이버 키 (build.gradle.kts가 resValue로 적용) |
+| `ios/Flutter/Project.xcconfig` | 번들 ID, 개발 팀, 표시/번들 이름, URL scheme, 카카오/네이버 키, Google/추가 scheme (Info.plist가 $(변수)로 참조) |
+| `package/common/common_resource/lib/project/project_values.dart` | 스토어 ID, 서버 목록 기본값, contextPath, 이미지 다운로드 경로, 외부 서비스 키 |
+| `android/key.properties` | release 서명 (git 제외) |
+| `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` | Firebase 설정 (프로젝트가 교체, baseline은 변경하지 않음) |
+
+## 6. 네이티브 구조
+
+### Android
+- `android/baseline` 라이브러리 모듈 (namespace `com.brownik.baseline.core`, baseline 소유): 채널, 유틸, 모델, 공통 리소스, 공통 SDK 의존성(api).
+- 앱 모듈 (namespace = 프로젝트의 배포된 패키지, 프로젝트 소유): `MainApplication`, `MainActivity : BaselineActivity`, `FCMService : BaselineMessagingService`만 둔다. 배포된 패키지명과 manifest 컴포넌트 이름은 바꾸지 않는다.
+- 프로젝트 확장: `MainActivity`에서 `initProject(savedInstanceState)`, `configureProjectChannels(flutterEngine)` override. 프로젝트 전용 의존성은 앱 모듈 build.gradle.kts에 추가.
+- 공통 코드가 쓰는 프로젝트 값 리소스(client_id 등)는 라이브러리 기본값을 앱 resValue가 덮어쓴다.
+
+### iOS
+- 공통 Swift 코드(`ios/Runner/channel`, `model`, `util`)는 폴더 동기화 그룹이라 파일 추가·삭제가 pbxproj를 바꾸지 않는다.
+- 프로젝트 확장: `ios/Runner/project/ProjectHooks.swift` (프로젝트 소유) — `didFinishLaunching`, `registerChannels(messenger:)`, `handleOpenURL`. 프로젝트 전용 Swift 파일도 `ios/Runner/project/`에 둔다.
+
+## 7. merge 규칙 대상 (.gitattributes, merge=ours)
+`lib/project/**`, `package/common/common_resource/lib/project/**`, `android/project.properties`, `ios/Flutter/Project.xcconfig`, `ios/Runner/project/**`
+
+## 8. 남은 일
+- 기존 프로젝트를 이 구조로 옮기는 마이그레이션 가이드 (dobanjang, donggucollect 적용하며 작성)
+- 프로젝트별로 Info.plist 권한 문구·ATS 도메인, AndroidManifest 추가 항목은 아직 공통 파일에 있어 merge 시 충돌할 수 있다 (적용하며 분리 여부 판단)
