@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Base Line</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>baseline</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string></string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>kakao</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string></string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string></string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string></string>
+            </array>
+        </dict>
+    </array>
+    <key>FirebaseAppDelegateProxyEnabled</key>
+    <false/>
+    <key>FlutterDeepLinkingEnabled</key>
+    <true/>
+    <key>KAKAO_APP_KEY</key>
+    <string></string>
+    <key>KAKAO_APP_SCHEME</key>
+    <string></string>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>naversearchthirdlogin</string>
+        <string>kakaokompassauth</string>
+        <string>storykompassauth</string>
+        <string>kakaolink</string>
+        <string>kakaomap</string>
+    </array>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+        <key>NSAllowsArbitraryLoadsInWebContent</key>
+        <true/>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key></key>
+            <dict>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+                <true/>
+            </dict>
+        </dict>
+    </dict>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>블루투스를 사용하여 기기와 통신하기 위해 권한을 요청합니다.</string>
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>주변 디바이스와 통신하기 위해 블루투스 권한이 필요합니다.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>매핑 또는 프로필 사진을 업로드 하기 위해 사용자의 카메라에 접근합니다.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>이 앱은 로컬 네트워크에 접근하여 서비스를 제공하기 위해 네트워크 권한이 필요합니다.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>현재 위치를 기반으로 지도를 표시하고, 사용자의 위치에 접근합니다.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>이미지를 저장하기 위해 앨범에 접근합니다.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>매핑 또는 프로필 사진을 업로드 하기 위해 사용자의 앨범에 접근합니다.</string>
+    <key>NSPushNotificationsUsageDescription</key>
+    <string>푸시 알림을 보내기 위해 필요합니다.</string>
+    <key>NSUserActivityTypes</key>
+    <array>
+        <string>NSUserActivityTypeBrowsingWeb</string>
+    </array>
+    <key>NSUserNotificationUsageDescription</key>
+    <string>앱에서 알림을 사용합니다</string>
+    <key>NidAppName</key>
+    <string></string>
+    <key>NidClientID</key>
+    <string></string>
+    <key>NidClientSecret</key>
+    <string></string>
+    <key>NidUrlScheme</key>
+    <string></string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UIStatusBarHidden</key>
+	<false/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportsDocumentBrowser</key>
+    <true/>
+    <key>UIUserNotificationSettings</key>
+    <dict>
+        <key>UIUserNotificationTypeAlert</key>
+        <true/>
+        <key>UIUserNotificationTypeBadge</key>
+        <true/>
+        <key>UIUserNotificationTypeSound</key>
+        <true/>
+    </dict>
+    <key>io.flutter.embedded_views_preview</key>
+    <true/>
+</dict>
+</plist>

@@ -1,0 +1,60 @@
+# Baseline 관리용 유용한 alias 모음
+# 사용법: source .baseline_aliases
+
+# === 새 프로젝트 생성 ===
+alias bl-new='function _bl_new() { 
+    ./setup_new_project_with_upstream.sh "$1" "$2" "$3"
+}; _bl_new'
+
+# 예시: bl-new my_app com.company.myapp https://gitlab.com/org/repo.git
+
+# === Baseline 업데이트 ===
+alias bl-sync='./sync_from_baseline.sh'
+
+# === Baseline 상태 확인 ===
+alias bl-check='git fetch upstream && echo "=== Baseline 최근 업데이트 ===" && git log upstream/main --oneline -10'
+
+# === 현재 프로젝트와 Baseline 차이 확인 ===
+alias bl-diff='git fetch upstream && git diff main upstream/main'
+
+# === Baseline과 동기화되지 않은 커밋 개수 ===
+alias bl-behind='git fetch upstream && git rev-list HEAD..upstream/main --count'
+
+# === 의존성 재설치 (문제 발생 시) ===
+alias bl-refresh='flutter clean && flutter pub get && cd ios && pod install && cd .. && melos run pub_get_build'
+
+# === 현재 remote 확인 ===
+alias bl-remote='echo "Origin:" && git remote get-url origin && echo "Upstream:" && git remote get-url upstream'
+
+# === Git 상태 예쁘게 보기 ===
+alias bl-status='git status -sb'
+
+# === 최근 커밋 로그 ===
+alias bl-log='git log --oneline --graph --decorate -10'
+
+# === 업데이트 취소 (마지막 merge) ===
+alias bl-undo='git reset --hard HEAD~1'
+
+# === Baseline upstream 추가 (설정 안 된 경우) ===
+alias bl-set-upstream='function _bl_set() { 
+    git remote add upstream "$1" && echo "✅ Upstream 설정 완료: $1"
+}; _bl_set'
+
+# 예시: bl-set-upstream https://gitlab.com/org/baseline.git
+
+echo "✅ Baseline aliases 로드 완료!"
+echo ""
+echo "사용 가능한 명령어:"
+echo "  bl-new <name> <package> <url>  - 새 프로젝트 생성"
+echo "  bl-sync                         - Baseline 업데이트"
+echo "  bl-check                        - Baseline 상태 확인"
+echo "  bl-diff                         - 차이점 확인"
+echo "  bl-behind                       - 동기화 안 된 커밋 개수"
+echo "  bl-refresh                      - 의존성 재설치"
+echo "  bl-remote                       - Remote 확인"
+echo "  bl-status                       - Git 상태"
+echo "  bl-log                          - 커밋 로그"
+echo "  bl-undo                         - 마지막 업데이트 취소"
+echo "  bl-set-upstream <url>           - Upstream 설정"
+
+
