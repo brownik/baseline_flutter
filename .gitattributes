@@ -7,3 +7,6 @@ ios/Flutter/Project.xcconfig merge=ours
 ios/Runner/project/** merge=ours
 ios/Runner/Runner.entitlements merge=ours
 android/app/src/main/res/xml/network_security_config.xml merge=ours
+
+# 프로젝트 README는 프로젝트 소유
+README.md merge=ours
