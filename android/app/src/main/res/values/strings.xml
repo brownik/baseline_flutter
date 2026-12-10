@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 프로젝트별 값(app_name, scheme, 카카오/네이버 키)은 android/project.properties에서 resValue로 생성된다 -->
 <resources>
-    <string name="app_name">BaseLine</string>
-
-    <string name="scheme">scheme</string>
-
-    <string name="client_id">NaverClientId</string>
-    <string name="client_secret">NaverClientSecret</string>
-    <string name="client_name">NaverClientName</string>
-
-    <string name="native_app_key">nativeappkey</string>
-    <string name="kakao_app_key">kakaonativeappkey</string>
 </resources>

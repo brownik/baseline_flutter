@@ -11,6 +11,12 @@ plugins {
     id("dagger.hilt.android.plugin")
 }
 
+// 프로젝트별 고유 값은 android/project.properties(프로젝트 소유)에서 읽는다.
+val projectProperties = Properties().apply {
+    rootProject.file("project.properties").inputStream().use { load(it) }
+}
+fun projectValue(key: String): String = projectProperties.getProperty(key, "")
+
 // 릴리즈 서명 정보는 android/key.properties(git 제외)에서 읽는다. 형식은 key.properties.example 참고.
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
@@ -43,11 +49,7 @@ android {
 
     androidComponents {
         onVariants { variant ->
-            val appName = if (project.hasProperty("APP_NAME")) {
-                project.property("APP_NAME") as String
-            } else {
-                "BaseLine"
-            }
+            val appName = projectValue("apkName")
             val buildType = variant.buildType
             val versionName = variant.outputs.first().versionName.get()
             val apkName = "${appName}-${buildType}-v${versionName}.apk"
@@ -61,11 +63,19 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.brownik.baseline"
+        applicationId = projectValue("applicationId")
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = projectValue("versionCode").toInt()
+        versionName = projectValue("versionName")
+
+        resValue("string", "app_name", projectValue("appLabel"))
+        resValue("string", "scheme", projectValue("scheme"))
+        resValue("string", "native_app_key", projectValue("kakaoNativeAppKey"))
+        resValue("string", "kakao_app_key", "kakao" + projectValue("kakaoNativeAppKey"))
+        resValue("string", "client_id", projectValue("naverClientId"))
+        resValue("string", "client_secret", projectValue("naverClientSecret"))
+        resValue("string", "client_name", projectValue("naverClientName"))
     }
 
     signingConfigs {
@@ -97,6 +107,8 @@ android {
     }
 
     buildFeatures {
+        // project.properties 값을 문자열 리소스로 생성 (AGP 9 기본 비활성)
+        resValues = true
         viewBinding = true
         dataBinding = true
     }

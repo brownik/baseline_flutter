@@ -2,3 +2,4 @@
 # (baseline만 수정한 파일은 그대로 반영된다. 드라이버 등록: git config merge.ours.driver true)
 lib/project/** merge=ours
 package/common/common_resource/lib/project/** merge=ours
+android/project.properties merge=ours
