@@ -5,7 +5,7 @@
 - 같은 날 dobanjang, donggucollect, maeul-e가 개별 최신화됨. dobanjang의 checklist.md / context-notes.md를 기준 자료로 사용한다.
 - iOS: PrivacyInfo.xcprivacy 없음, UIScene 미적용(iOS 27 SDK 빌드 시 실행 불가), SPM 원격 패키지 사용(Firebase/Kakao/Naver).
 - git: iOS xcodeproj, Podfile, Info.plist, .gitignore 등이 추적되지 않음 → baseline을 clone한 프로젝트에 iOS 프로젝트가 전달되지 않는 문제.
-- release 서명 비밀번호가 build.gradle.kts에 하드코딩되어 로컬 커밋(미푸시) 히스토리에 포함됨. brownik/main, origin/main에는 없음.
+- release 서명 비밀번호가 build.gradle.kts에 하드코딩되어 있었음. brownik 원격(github.com/brownik/baseline_flutter)의 main(b3a28f5, 2026-02-03)에 이미 push된 상태. origin(사내 GitLab) main에는 없음.
 - 미커밋 작업: 메모리에 기록된 알려진 버그(maeul_e import, ReceiveBridgeKey orElse, sendBridge JSON, FCM NPE, Splash side effect, restartApp Future, contextPath) 수정분. 단 splash_bloc이 maeul-e의 `androidBundleId`/`iOSBundleId` 상수를 참조해 analyze 에러 2건.
 
 ## 결정 사항
@@ -17,7 +17,7 @@
 - maeul-e와 같은 KSP 2.3.15를 유지하고, dobanjang처럼 내장 Kotlin(builtInKotlin=true)을 켰다. maeul-e가 false인 이유(flutter_naver_map)는 baseline에 해당 없음.
 - dataBinding은 `<layout>` 파일이 없지만 BaseFragment/BaseDialogFragment가 ViewDataBinding을 기반 타입으로 써서 유지.
 - Firebase BoM은 같은 메이저 최신 34.19.0 (35는 메이저 변경이라 보류). Kakao Android SDK 2.26.0.
-- release 서명: android/key.properties(git 제외)로 분리. 이 맥에는 기존 값으로 key.properties를 만들어 두었다. 비밀번호는 로컬 커밋 히스토리(b3a28f5 이후)에 남아 있어, 원격에 push하기 전에 처리 여부를 결정해야 한다.
+- release 서명: android/key.properties(git 제외)로 분리. 이 맥에는 기존 값으로 key.properties를 만들어 두었다. 비밀번호는 GitHub에 push된 히스토리에 남아 있으므로 저장소 공개 여부 확인과 keystore 비밀번호 변경을 검토해야 한다 (keystore 파일 자체는 brownik/main 트리에 없음을 확인).
 - requestLegacyExternalStorage 제거: Android 10의 레거시 fallback은 WRITE 권한(maxSdk 28)이 없어 원래 동작하지 않는다. MediaStore 경로가 기본.
 - 블루투스: PermissionUtil이 API 31+에서 BLUETOOTH_SCAN/CONNECT를 요청하지만 Manifest에 없음. baseline 공통으로 넣으면 모든 앱에 권한이 노출돼서 Manifest에 안내 주석만 남겼다.
 
