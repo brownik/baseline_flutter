@@ -168,6 +168,11 @@ final projectRoutes = ProjectRoutes(
 ## 7. merge 규칙 대상 (.gitattributes, merge=ours)
 `lib/project/**`, `package/common/common_resource/lib/project/**`, `android/project.properties`, `ios/Flutter/Project.xcconfig`, `ios/Runner/project/**`, `ios/Runner/Runner.entitlements`, `android/app/src/main/res/xml/network_security_config.xml`
 
-## 8. 남은 일
+## 8. baseline 변경 시 지킬 것
+- 프로젝트 소유 파일(값 파일, lib/project 템플릿)은 merge=ours라 baseline의 템플릿 변경이 이미 수정된 프로젝트에 전달되지 않는다. baseline 코드는 새 key·새 설정이 **없어도 기본값으로 동작**해야 한다 (예: `notificationChannelId`, `ATS_EXCEPTION_DOMAINS`).
+- 프로젝트가 직접 추가해야 하는 새 항목은 커밋 메시지와 이 문서에 적는다.
+- 웹 브리지 형식, 브리지 key, 응답 형태는 baseline에서 바꾸지 않는다 (MIGRATION_GUIDE 원칙 1).
+
+## 9. 남은 일
 - 기존 프로젝트를 이 구조로 옮기는 마이그레이션 가이드 (dobanjang, donggucollect 적용하며 작성)
 - 프로젝트별로 Info.plist 권한 문구·ATS 도메인, AndroidManifest 추가 항목은 아직 공통 파일에 있어 merge 시 충돌할 수 있다 (적용하며 분리 여부 판단)
