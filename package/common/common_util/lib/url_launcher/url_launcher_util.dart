@@ -30,7 +30,7 @@ Future<bool> openUrl({
       mode: mode,
     );
   } else {
-    failOpenUrl;
+    failOpenUrl?.call();
   }
   return check;
 }
@@ -48,5 +48,6 @@ Future<void> goStore({String? url}) async {
       result = appLinkIOS;
     }
   }
-  openUrl(url: result!, type: LaunchModeType.externalAppMode);
+  if (result == null) return; // Android/iOS 외 플랫폼
+  await openUrl(url: result, type: LaunchModeType.externalAppMode);
 }
