@@ -85,3 +85,8 @@
 - 실행 확인 결과 baseline은 이번 수정 전까지 실행 즉시 멈추거나(splash) 크래시(Remote Config, MainWebScreen provider)하는 상태였다.
 - 리뷰 결과 전체는 review-findings.md에 우선순위별로 정리했다.
 - 정책 조사 핵심 일정: Play 메모리·DEX 2027-02-15, 위치 권한 개정 2027-01-27, Zero-Tap 복원·대화면 Tier 3·Apple iOS 27 SDK 2027-04, Android API 37 target 2027-08.
+
+### 웹 계약은 변경하지 않는다 (2026-12-10, 사용자 확인)
+- 브리지 형식(web→app 응답, app→web postMessage)과 저장소 값 타입은 모든 하위 프로젝트에서 동일하고 운영 중인 웹이 의존한다.
+- 2a8dbfa에서 sendBridge를 JSON 객체 postMessage로 바꿨던 것을 되돌렸다 (5개 프로젝트 모두 `postMessage("${data.toString()}")`).
+- baseline 수정 시 웹으로 나가는 형식, 브리지 key 이름, 응답 형태를 바꾸지 않는다. 바꿔야 하면 하위 프로젝트 코드와 대조하고 사용자에게 먼저 확인한다.

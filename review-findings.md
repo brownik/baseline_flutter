@@ -37,7 +37,7 @@
 - [ ] NetworkUtil.unRegister 응답 없음 → Dart 15s timeout
 - [ ] NetworkUtil 싱글턴 콜백 재등록 예외 (엔진 재생성 시)
 - [ ] 권한: 동시 요청 시 pendingPermissionReply 덮어씀 / 다이얼로그 취소(빈 grantResults)를 granted로 처리 / Android 12+ FINE 단독 요청 무시 / 재요청 차단 로직이 목록 전체 기준 / 권한 기록 키가 Dart preferences와 같은 공간
-- [ ] getPreferences 따옴표 제거·타입 손실 (iOS는 String만 저장) → 플랫폼 간 계약 통일 필요
+- [-] getPreferences 타입: 웹이 문자열만 저장하므로 플랫폼 간 동일 (사용자 확인, 수정 안 함)
 - [ ] 소셜 Util 전역 listener 공유 → 응답 엇갈림, Activity 누수
 - [ ] Naver accessToken null → "null" 문자열
 - [ ] kakaomap resolveActivity가 queries 누락으로 항상 null → 항상 스토어 이동
@@ -76,7 +76,7 @@
 
 ## P3. 구조 (checklist C 단계에서 처리)
 - 브리지 key/라우트/DI/네이티브 채널 확장 지점, 프로젝트 고유 값 분리, Kotlin 패키지 고정
-- 브리지 응답 형식 5종 혼재 → BridgeResponse 통일 (runBridgeHandler는 정의만 있고 사용처 0)
+- 브리지 응답 형식: 운영 중인 웹이 현재 형식에 의존하므로 유지 (변경 금지)
 - ResultState/에러 타입 통일, 채널 key 상수화, ModelUtil 등록 의존 제거
 - 죽은 코드: core_database(빈 패키지), CommonService/CommonRemoteDataSource 빈 클래스, NiceOauth 미구현, SubWebCubit, 미사용 Kotlin base 클래스와 의존성(retrofit, moshi, lottie, security-crypto)
 - 하드코딩: image_viewer 파일명 '마을e척척_', NICE 경로, 'baseServer'/'latestServer' 문자열, 알림 문구
