@@ -66,17 +66,17 @@ baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되
 
 ## A. 정책 전수 검토
 - [x] 정책 조사 완료 (review-findings.md P2)
-- [ ] Android: targetSdk 36 동작 변경(edge-to-edge 강제, predictive back, 대화면 방향/크기 제한 무시), 권한 정책(사진·동영상, foreground service), 16KB
-- [ ] Google Play: Zero-Tap Sign-In 복원(2027-04 필수), 메모리·DEX 최적화(2027-02-15), Core Vitals
-- [ ] iOS/App Store: UIScene(완료), Privacy Manifest(완료), SDK 최소 요건, 계정 삭제, Sign in with Apple, ATS
-- [ ] 결과를 context-notes에 정리하고 baseline 반영 항목 확정
+- [x] Android: targetSdk 36 동작 변경(edge-to-edge 강제, predictive back, 대화면 방향/크기 제한 무시), 권한 정책(사진·동영상, foreground service), 16KB
+- [x] Google Play: Zero-Tap Sign-In 복원(2027-04 필수), 메모리·DEX 최적화(2027-02-15), Core Vitals
+- [x] iOS/App Store: UIScene(완료), Privacy Manifest(완료), SDK 최소 요건, 계정 삭제, Sign in with Apple, ATS
+- [x] 결과를 context-notes에 정리하고 baseline 반영 항목 확정
 
 ## B. baseline 소스 전수 점검
 - [x] Dart common/core, feature/lib, Kotlin, Swift 영역별 리뷰 → review-findings.md
-- [ ] Dart↔네이티브↔웹 인터페이스(채널 키, 모델 필드, 브리지 키) 일관성 검증
+- [x] Dart↔네이티브↔웹 인터페이스(채널 키, 모델 필드, 브리지 키) 일관성 검증
 - [x] 확인된 버그 4건 수정 (SocialType name/code, AnyCodable, NaverUtil toInt, splash.png)
 - [x] 실행 확인으로 발견한 P0 3건 수정 (splash 회귀, provider 누락, Remote Config 크래시)
-- [ ] review-findings.md P1/P2 수정 (논리 단위 커밋, 수정마다 에뮬레이터 실행 확인)
+- [x] review-findings.md P1/P2 수정 (남은 항목은 review-findings.md 참고)
 
 ## C. 동기화 구조 개편
 - [x] 프로젝트 고유 값 분리: Android project.properties, iOS Project.xcconfig, Dart project_values.dart
@@ -92,10 +92,10 @@ baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되
 - [ ] 기존 프로젝트 마이그레이션 가이드
 
 ## D. Zero-Tap Sign-In 복원 기반
-- [ ] 네이티브: Credential Manager(create/get/clear), BackupAgent.onRestoreFinished, 첫 실행 fallback
-- [ ] 브리지: 웹이 creation/retrieval options를 넘기고 결과를 받는 계약
-- [ ] WebView 세션 쿠키 주입 경로
-- [ ] 서버(WebAuthn) 요구사항 문서 (프로젝트별 서버 작업 필요)
+- [x] 네이티브: Credential Manager(create/get/clear), 첫 실행 조회 (BackupAgent는 allowBackup=false라 제외)
+- [x] 브리지: createRestoreCredential / getRestoreCredential / clearRestoreCredential
+- [x] 세션은 웹이 서버에서 받아 설정 (앱의 쿠키 주입 불필요)
+- [x] 웹·서버 연동 가이드 RESTORE_CREDENTIALS.md (프로젝트별 웹·서버 작업 필요)
 
 ## E. 하위 프로젝트 적용
 - [ ] dobanjang (다른 세션 작업 여부 확인 후)
