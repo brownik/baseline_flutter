@@ -13,6 +13,7 @@ import com.brownik.baseline.core.model.common.channel.ChannelSendData
 import com.brownik.baseline.core.util.extension.encodeToString
 import com.brownik.baseline.core.util.extension.toJsonObject
 import com.brownik.baseline.core.util.listener.ChannelListener
+import com.brownik.baseline.core.util.BaseLog
 
 abstract class BaseStreamHandler(private val activity: Activity) : EventChannel.StreamHandler,
     ChannelListener {
@@ -35,13 +36,18 @@ abstract class BaseStreamHandler(private val activity: Activity) : EventChannel.
         error: Int? = null,
     ) {
         scope.launch {
-            eventSink?.success(
+            // 직렬화 예외(ModelUtil 미등록 타입 등)가 SupervisorJob 밖으로 나가면 앱이 종료되므로 잡아서 에러 이벤트로 보낸다.
+            val encoded = runCatching {
                 ChannelSendData(
                     success = success,
                     data = data?.toJsonObject(),
                     error = error?.let { activity.resources.getString(it) },
                 ).encodeToString()
-            )
+            }.getOrElse {
+                BaseLog.e(it.toString())
+                ChannelSendData(success = false, error = it.toString()).encodeToString()
+            }
+            eventSink?.success(encoded)
         }
     }
 }
