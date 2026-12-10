@@ -54,42 +54,40 @@ public struct AnyCodable: Codable {
 }
 
 extension AnyCodable {
-    func toJsonObject() {
-        func toJsonObject() -> Any? {
-            switch value {
-            case let dictionary as [String: AnyCodable]:
-                return dictionary.mapValues { $0.toJsonObject() }
-                
-            case let array as [AnyCodable]:
-                return array.map { $0.toJsonObject() }
-                
-            case let number as NSNumber:
-                return number
-                
-            case let string as String:
-                return string
-                
-            case let bool as Bool:
-                return bool
-                
-            case let int as Int:
-                return int
-                
-            case let double as Double:
-                return double
-                
-            case let float as Float:
-                return float
-                
-            case let null as NSNull:
-                return null
-                
-            case Optional<Any>.none:
-                return nil
-                
-            default:
-                return value // 최대한 그대로 리턴
-            }
+    func toJsonObject() -> Any? {
+        switch value {
+        case let dictionary as [String: AnyCodable]:
+            return dictionary.mapValues { $0.toJsonObject() }
+            
+        case let array as [AnyCodable]:
+            return array.map { $0.toJsonObject() }
+            
+        case let number as NSNumber:
+            return number
+            
+        case let string as String:
+            return string
+            
+        case let bool as Bool:
+            return bool
+            
+        case let int as Int:
+            return int
+            
+        case let double as Double:
+            return double
+            
+        case let float as Float:
+            return float
+            
+        case let null as NSNull:
+            return null
+            
+        case Optional<Any>.none:
+            return nil
+            
+        default:
+            return value // 최대한 그대로 리턴
         }
     }
 }
