@@ -102,3 +102,14 @@
 - splash 흐름은 프로젝트마다 다르다 (dobanjang 설정 이동/토큰 실패 진행, maeul-e Install Referrer, dongdong_e 자동 로그인, nudesk 서버 파싱).
 - baseline은 단계별 use case(패키지 정보, 서버 정보, 업데이트 확인, 권한, 토큰)를 제공하고, 단계 조합은 프로젝트 splash가 정한다. baseline splash는 기본 템플릿.
 - 제안(사용자 확인 대기): lib/ 전체(main, splash, router, di, 브리지 handler)를 프로젝트 소유 앱 껍데기로, package/와 네이티브 공통 코드를 baseline 소유로 나눈다.
+
+### 흐름 변경 결정 (2026-12-10, 사용자 결정)
+- 메인 URL 뒤로가기: 의도대로 수정 (메인 URL에서는 히스토리가 있어도 종료 안내). 모든 하위 프로젝트의 뒤로가기 동작이 바뀐다.
+- Flutter 자동 딥링크: iOS/Android 모두 끔. donggucollect·nudesk·dongdong_e는 true였으므로 적용 시 딥링크 동작 확인 필요.
+- 상태바: 상태바 영역을 직접 칠하고 웹 상단 배경색(theme-color → 상단 요소 → body)에 맞춰 아이콘 색 자동. Android 14 이하에서 보이던 검은 상태바가 웹 색으로 바뀐다.
+- 권한 재요청: 앱의 자체 차단 제거, OS가 판단. 한 번 거부한 사용자에게 다시 시스템 다이얼로그가 뜬다.
+- 흐름이 바뀌어 보류한 것: FirebaseErrorState emit, 카카오톡 로그인 취소 후 계정 로그인 재진입, FCM 알림 탭 데이터 전달, SubWebDialog window.close, Android 9 다운로드 권한, usesCleartextTraffic.
+
+### 구현 메모
+- BaseWebScreen의 _controller는 onWebViewCreated에서 UA 조회를 await한 뒤 할당된다. 빠른 페이지는 onLoadStop이 먼저 올 수 있으므로 콜백이 넘겨주는 controller를 쓴다. (addJavaScriptHandler도 같은 이유로 초기 로드 중 브리지 호출을 놓칠 수 있음 — review-findings 항목)
+- Info.plist는 plutil로 수정하면 파일 전체가 재포맷되므로 텍스트로 수정한다.

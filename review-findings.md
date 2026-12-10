@@ -83,10 +83,10 @@
 - common_ui 위젯이 BaseView 상속 (SafeArea 이중 적용), Dio 설정 5회 중복
 
 ## 보류 (현재 하위 프로젝트 동작이 바뀌므로 사용자 확인 필요)
-- 메인 URL 뒤로가기 비교(WebUri vs String): 지금은 항상 goBack. 고치면 메인 화면에서 히스토리가 있어도 종료 안내가 뜸
-- FlutterDeepLinkingEnabled: maeul-e·dobanjang false, donggucollect·nudesk·dongdong_e true. baseline 값을 바꾸면 해당 프로젝트 딥링크 동작이 달라짐
-- Android 15+ edge-to-edge: 상태바가 투명해져 밝은 화면에서 흰색 아이콘이 안 보임 (실행 확인). 상태바 아이콘 색/영역 처리 결정 필요
+- [x] 메인 URL 뒤로가기 비교 → 의도대로 수정 (사용자 결정)
+- [x] FlutterDeepLinkingEnabled → iOS/Android 모두 false 통일 (사용자 결정)
+- [x] 상태바 → 웹 상단 배경색에 맞춰 영역 색·아이콘 색 자동 (사용자 결정)
 - 대화면(sw≥600dp) 방향 고정 무시: 2027-04 대화면 품질 기준, 2027-08 API 37에서 opt-out 폐지. 가로/리사이즈 대응 범위 결정 필요
-- 권한 재요청 차단 로직: 이전에 요청한 적 있으면 시스템 다이얼로그 없이 거부 처리. 고치면 다이얼로그가 다시 뜸
+- [x] 권한 재요청 → OS 기준 (사용자 결정)
 - FirebaseErrorState emit, 카카오톡 로그인 취소 시 계정 로그인 재진입, FCM 알림 탭 데이터 전달(현재 Dart 수신부 없음), SubWebDialog window.close 처리
 - Android 9 다운로드(WRITE 권한 미요청), usesCleartextTraffic 전역 허용(사내 http 서버 사용 여부 확인 필요)
