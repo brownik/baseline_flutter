@@ -95,9 +95,11 @@ class _ServerViewState extends BaseViewState<ServerView> {
         if (result.granted) {
           _putPreferences(serverName);
         } else {
+          _resetInFlight = false; // 재시작하지 않으므로 이후 Reset/Error 상태를 다시 처리할 수 있게 한다
           _permissionCubit.openSettings();
         }
       } else {
+        _resetInFlight = false;
         _permissionCubit.openSettings();
       }
     } else {
@@ -122,6 +124,7 @@ class _ServerViewState extends BaseViewState<ServerView> {
           await restartApp;
           BaseLog.debugLog('ServerView: restartApp returned');
         } catch (e, st) {
+          _resetInFlight = false;
           BaseLog.debugLog('ServerView: restartApp FAILED: $e\n$st');
         }
       },
