@@ -64,6 +64,9 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   Map<String, String> headers = {};
 
+  /// 웹이 callHandler로 부르는 브리지 이름 (웹 계약). 프로젝트 웹이 다른 이름을 쓰면 override한다.
+  String get javaScriptHandlerName => 'WebViewChannel';
+
   @override
   void initScreen() {
     if (widget.handler != null) {
@@ -247,7 +250,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     // sendBridge가 무시되거나 웹의 callHandler가 실패할 수 있었다.
     _controller = controller;
     controller.addJavaScriptHandler(
-      handlerName: 'WebViewChannel',
+      handlerName: javaScriptHandlerName,
       callback: (args) => addJavaScriptHandlerCallback(args.first),
     );
     final defaultUA = await controller.evaluateJavascript(
