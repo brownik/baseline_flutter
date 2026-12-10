@@ -9,12 +9,14 @@ enum PickerType {
   camera('camera', name: '카메라'),
   gallery('gallery', name: '사진첩');
 
-  const PickerType(String type, {required this.name});
+  const PickerType(this.type, {required this.name});
 
+  final String type;
   final String name;
 
+  // 웹이 코드('camera')를 보내는 프로젝트와 표시 이름('카메라')을 보내는 프로젝트가 모두 있어 둘 다 허용한다.
   static PickerType getType(String type) =>
-      PickerType.values.firstWhere((e) => e.name == type);
+      PickerType.values.firstWhere((e) => e.type == type || e.name == type);
 }
 
 class ImageUtil {
