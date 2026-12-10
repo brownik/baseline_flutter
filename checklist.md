@@ -89,7 +89,7 @@ baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되
 - [x] main/di/router 표준화 (STRUCTURE_STANDARD.md)
 - [x] merge 보호 규칙 (.gitattributes merge=ours) 및 동작 확인
 - [x] sync/setup/rename 스크립트 갱신 (fresh clone → rename → 양 플랫폼 빌드 확인)
-- [ ] 기존 프로젝트 마이그레이션 가이드
+- [x] 기존 프로젝트 마이그레이션 가이드 (MIGRATION_GUIDE.md)
 
 ## D. Zero-Tap Sign-In 복원 기반
 - [x] 네이티브: Credential Manager(create/get/clear), 첫 실행 조회 (BackupAgent는 allowBackup=false라 제외)
