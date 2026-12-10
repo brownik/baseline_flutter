@@ -1,6 +1,6 @@
 # 기존 프로젝트를 baseline 구조로 옮기는 가이드 (1회 이관)
 
-이관 후에는 `./sync_from_baseline.sh`(git merge upstream)만으로 baseline 업데이트를 받는다. 구조 기준은 `STRUCTURE_STANDARD.md`.
+이관 후에는 `./sync_from_baseline.sh`(1번 Merge 선택. Rebase는 이관 merge 이력과 맞지 않아 쓰지 않는다)만으로 baseline 업데이트를 받는다. 구조 기준은 `STRUCTURE_STANDARD.md`.
 
 ## 절대 원칙
 1. **웹 브리지는 바꾸지 않는다.** ReceiveBridgeKey/SendBridgeKey의 key 값, 웹이 보내는 data 해석, handler의 응답(값·형태·null 여부), 웹으로 보내는 postMessage 형식과 내용, handler 안의 다이얼로그·토스트·화면 이동 같은 부수 동작을 모두 이관 전과 동일하게 유지한다. baseline API가 달라 결과가 달라지면 프로젝트 쪽 adapter 코드로 이전 결과를 재현한다.
@@ -10,11 +10,11 @@
 ## 준비
 ```bash
 git switch -c baseline-sync                      # 기존 작업 브랜치에서 분기
-git remote add baseline-local <baseline 경로 또는 URL>   # 정식 upstream이 준비되면 upstream으로 대체
-git fetch baseline-local
+git remote add upstream https://github.com/brownik/baseline_flutter.git   # baseline 원본(공개 저장소)
+git fetch upstream
 git config merge.ours.driver true
-git merge -s ours --no-commit --allow-unrelated-histories baseline-local/master   # 이력 연결(1회)
-git checkout baseline-local/master -- .           # baseline 파일로 덮어씀 (프로젝트 내용은 아래에서 다시 얹음)
+git merge -s ours --no-commit --allow-unrelated-histories upstream/main   # 이력 연결(1회)
+git checkout upstream/main -- .                   # baseline 파일로 덮어씀 (프로젝트 내용은 아래에서 다시 얹음)
 ```
 이 시점부터 작업 트리는 "baseline + 프로젝트 전용 파일(baseline에 없는 경로)" 상태다. 아래 항목을 프로젝트 소유 위치로 옮긴 뒤 하나의 merge 커밋으로 마무리한다. 원래 프로젝트 내용은 `git show HEAD:<path>`(이관 전 커밋)로 참고한다.
 
