@@ -21,16 +21,13 @@ abstract class BaseScreenState<T extends BaseScreen> extends State<T>
 
   Color get backgroundColor => Colors.white;
 
+  /// 상태바 영역에 칠할 색. 아이콘(Android)·글자(iOS) 색은 이 색의 밝기에 맞춰 자동으로 정해진다.
+  /// Android 15+(edge-to-edge 강제)에서는 statusBarColor가 무시되므로 영역을 직접 칠한다.
+  Color get statusBarAreaColor => backgroundColor;
+
   @override
   void initState() {
     super.initState();
-
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.black,
-        statusBarIconBrightness: Brightness.light,
-      ),
-    );
 
     initScreen();
 
@@ -113,18 +110,46 @@ abstract class BaseScreenState<T extends BaseScreen> extends State<T>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return SafeArea(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: backgroundColor,
-        body: PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, result) async {
-            if (!didPop && backPressEnable) {
-              onBackPressed();
-            }
-          },
-          child: childWidget(context),
+    final areaColor = statusBarAreaColor;
+    final isLightArea =
+        ThemeData.estimateBrightnessForColor(areaColor) == Brightness.light;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        // Android: 아이콘 색 / iOS: 상태바 배경 밝기(글자 색이 반대로 정해짐)
+        statusBarIconBrightness: isLightArea ? Brightness.dark : Brightness.light,
+        statusBarBrightness: isLightArea ? Brightness.light : Brightness.dark,
+      ),
+      child: ColoredBox(
+        color: backgroundColor,
+        child: Column(
+          children: [
+            ColoredBox(
+              color: areaColor,
+              child: SizedBox(
+                width: double.infinity,
+                height: MediaQuery.paddingOf(context).top,
+              ),
+            ),
+            Expanded(
+              child: SafeArea(
+                top: false,
+                child: Scaffold(
+                  extendBodyBehindAppBar: true,
+                  backgroundColor: backgroundColor,
+                  body: PopScope(
+                    canPop: false,
+                    onPopInvokedWithResult: (didPop, result) async {
+                      if (!didPop && backPressEnable) {
+                        onBackPressed();
+                      }
+                    },
+                    child: childWidget(context),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

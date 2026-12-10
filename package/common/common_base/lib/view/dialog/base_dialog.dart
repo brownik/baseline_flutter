@@ -51,14 +51,9 @@ abstract class BaseDialog extends StatelessWidget {
     }
   }
 
-  void initDialog() {
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.black,
-        statusBarIconBrightness: Brightness.light,
-      ),
-    );
-  }
+  // 상태바 스타일은 아래 화면(BaseScreen)의 AnnotatedRegion이 정한다.
+  // 이전에는 여기서 검은 배경·흰 아이콘으로 덮어써 Android 15+에서 아이콘이 보이지 않았다.
+  void initDialog() {}
 
   Future<void> onBackPressed(context) async {
     Navigator.of(context).pop();

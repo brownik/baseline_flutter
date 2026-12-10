@@ -10,6 +10,7 @@ import 'package:common_util/base_log.dart';
 import 'package:common_util/common_toast.dart';
 import 'package:common_util/handler/web_screen_handler.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract class BaseWebScreen extends BaseScreen {
   const BaseWebScreen({super.key, super.data, super.callback, this.handler});
@@ -32,7 +33,10 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     initialUrlRequest: initialUrlRequest,
     onWebViewCreated: (controller) => onWebViewCreated(controller),
     onLoadStart: (_, uri) => onLoadStart(uri),
-    onLoadStop: (_, uri) => onLoadStop(uri),
+    onLoadStop: (controller, uri) {
+      _updateStatusBarAreaColor(controller);
+      onLoadStop(uri);
+    },
     onProgressChanged: (_, percent) => onProgressChanged(percent),
     onLoadResourceWithCustomScheme: (_, request) =>
         onLoadResourceWithCustomScheme(request),
@@ -47,8 +51,10 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
       onDownloadStartRequest(request);
       return null;
     },
-    onUpdateVisitedHistory: (_, uri, isReload) =>
-        onUpdateVisitedHistory(uri, isReload),
+    onUpdateVisitedHistory: (controller, uri, isReload) {
+      _updateStatusBarAreaColor(controller); // SPA 화면 전환
+      onUpdateVisitedHistory(uri, isReload);
+    },
     onConsoleMessage: (_, message) => onConsoleMessage(message),
     onCreateWindow: (_, action) => onCreateWindow(action),
   );
@@ -105,6 +111,57 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   }
 
   void initWebScreen();
+
+  // 웹 상단 배경색. 상태바 영역을 이 색으로 칠하고 아이콘 색을 맞춘다. 읽지 못하면 화면 배경색.
+  Color? _webTopColor;
+
+  @override
+  Color get statusBarAreaColor => _webTopColor ?? backgroundColor;
+
+  // theme-color 메타 태그 → 상단 중앙 요소부터 부모로 올라가며 첫 불투명 배경색 → body 배경색 순서로 찾는다.
+  static const _topColorScript =
+      "(function(){"
+      "var m=document.querySelector('meta[name=\"theme-color\"]');"
+      "if(m&&m.content)return m.content;"
+      "var e=document.elementFromPoint(window.innerWidth/2,1)||document.body;"
+      "while(e){var c=getComputedStyle(e).backgroundColor;"
+      "if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;e=e.parentElement;}"
+      "return document.body?getComputedStyle(document.body).backgroundColor:null;"
+      "})()";
+
+  // _controller는 onWebViewCreated의 비동기 처리 후에 할당되므로 콜백이 넘겨준 controller를 쓴다.
+  Future<void> _updateStatusBarAreaColor(InAppWebViewController controller) async {
+    try {
+      final result = await controller.evaluateJavascript(source: _topColorScript);
+      final color = _parseCssColor(result?.toString());
+      if (mounted && color != null && color != _webTopColor) {
+        setState(() => _webTopColor = color);
+      }
+    } catch (e) {
+      BaseLog.debugLog('statusBarAreaColor: $e');
+    }
+  }
+
+  // #rgb, #rrggbb, rgb(r, g, b), rgba(r, g, b, a) 지원. 투명(a=0)은 무시한다.
+  static Color? _parseCssColor(String? value) {
+    if (value == null) return null;
+    final v = value.trim().toLowerCase();
+    if (v.startsWith('#')) {
+      var hex = v.substring(1);
+      if (hex.length == 3) hex = hex.split('').map((c) => '$c$c').join();
+      if (hex.length != 6) return null;
+      final rgb = int.tryParse(hex, radix: 16);
+      return rgb == null ? null : Color(0xFF000000 | rgb);
+    }
+    final m = RegExp(r'rgba?\(([^)]+)\)').firstMatch(v);
+    if (m == null) return null;
+    final parts = m.group(1)!.split(',').map((e) => e.trim()).toList();
+    if (parts.length < 3) return null;
+    final r = int.tryParse(parts[0]), g = int.tryParse(parts[1]), b = int.tryParse(parts[2]);
+    if (r == null || g == null || b == null) return null;
+    if (parts.length >= 4 && (double.tryParse(parts[3]) ?? 1) == 0) return null;
+    return Color.fromARGB(255, r, g, b);
+  }
 
   // 끝 슬래시 유무만 다른 URL은 같은 것으로 본다.
   bool _isMainUrl(String? url) {
