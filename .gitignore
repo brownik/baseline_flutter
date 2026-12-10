@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# 코드 생성 결과 (melos run build로 생성, 추적하지 않음)
+*.g.dart
+*.config.dart
+**/injection/di.module.dart
