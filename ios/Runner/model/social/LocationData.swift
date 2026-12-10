@@ -12,7 +12,8 @@ struct OpenMapData: Codable {
 }
 
 struct OpenNaviData: Codable {
-    var lat: Double
-    var lng: Double
-    var title: String
+    var lat: String
+    var lng: String
+    var socialType: String? = ""
+    var title: String? = ""
 }
