@@ -241,24 +241,27 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   void onWebViewCreated(InAppWebViewController controller) async {
     BaseLog.debugLog('onWebViewCreated: ${controller.platform}');
+    // controller 할당과 브리지 handler 등록은 await 전에 한다.
+    // 이전에는 UA 조회를 기다린 뒤에 해서, 빠른 페이지는 onLoadStop·초기 브리지 호출이 먼저 와
+    // sendBridge가 무시되거나 웹의 callHandler가 실패할 수 있었다.
+    _controller = controller;
+    controller.addJavaScriptHandler(
+      handlerName: 'WebViewChannel',
+      callback: (args) => addJavaScriptHandlerCallback(args.first),
+    );
     final defaultUA = await controller.evaluateJavascript(
       source: 'navigator.userAgent',
     );
-    _controller = controller
-      ..setSettings(
-        settings: _inAppWebViewSettings
-          ..userAgent =
-              '$defaultUA/'
-              'version=${AppConfig.packageInfo.versionName}/'
-              'os=${AppConfig.os}/'
-              '$suffix',
-      );
-    BaseLog.debugLog(
-      'onWebViewCreated.userAgent: ${(await _controller?.getSettings())?.userAgent}',
+    controller.setSettings(
+      settings: _inAppWebViewSettings
+        ..userAgent =
+            '$defaultUA/'
+            'version=${AppConfig.packageInfo.versionName}/'
+            'os=${AppConfig.os}/'
+            '$suffix',
     );
-    _controller?.addJavaScriptHandler(
-      handlerName: 'WebViewChannel',
-      callback: (args) => addJavaScriptHandlerCallback(args.first),
+    BaseLog.debugLog(
+      'onWebViewCreated.userAgent: ${(await controller.getSettings())?.userAgent}',
     );
   }
 
