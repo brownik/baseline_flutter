@@ -1,4 +1,4 @@
-# baseline 구조 표준안 (초안, 2026-12-10)
+# baseline 구조 표준 (2026-12-10 적용)
 
 목표: 하위 프로젝트가 `git pull upstream`으로 baseline 업데이트를 받되, 프로젝트 고유 기능·키·웹 계약·서비스 흐름은 그대로 유지한다.
 
@@ -9,11 +9,31 @@
 | `lib/main.dart`, `lib/injection/di.dart`, `lib/util/router_util.dart` | baseline 표준 | 그대로 반영 |
 | `package/common/*`, `package/core/*`, `package/feature/*` (baseline 패키지) | baseline | 그대로 반영 |
 | Android/iOS 네이티브 공통 코드 (채널, 유틸, 모델) | baseline | 그대로 반영 |
-| `lib/project/**` (프로젝트 설정, 라우트, DI, 전역 provider) | 프로젝트 | baseline은 최초 템플릿만 제공, 이후 갱신하지 않음 |
-| `lib/ui/splash/**` | 프로젝트 | 템플릿만 |
-| 브리지 key·웹용 data model·key별 handler | 프로젝트 | 템플릿만 |
+| `lib/project/**` (설정, 라우트, DI, splash, 메인 웹 화면·브리지 key·handler) | 프로젝트 | 템플릿 (아래 merge 규칙) |
 | 프로젝트 전용 패키지 (`package/feature/feature_map` 등) | 프로젝트 | 해당 없음 |
 | 고유 값 (applicationId, 키, 서버 URL, 앱 이름, 아이콘, Firebase 설정) | 프로젝트 전용 설정 파일 | 해당 없음 |
+
+
+### 현재 lib 구조
+```
+lib/
+├── main.dart                 # baseline
+├── app/app_contract.dart     # baseline: ProjectApp, ProjectRoutes 계약
+├── injection/di.dart         # baseline
+├── util/router_util.dart     # baseline
+└── project/                  # 프로젝트 소유
+    ├── project_app.dart      # fixTextScale, globalProviders
+    ├── project_routes.dart   # splashBuilder, mainWebBuilder, mainWebProviders, routes
+    ├── injection/project_di.dart  # 프로젝트 패키지 모듈 (initProject)
+    ├── splash/               # splash 흐름
+    └── main_web/             # 메인 웹 화면, ReceiveBridgeKey, SendBridgeKey, 브리지 handler
+```
+
+### merge 규칙 (.gitattributes)
+- `lib/project/** merge=ours`: baseline merge 시 양쪽이 모두 수정한 파일은 프로젝트 쪽 유지, baseline만 수정한 파일(프로젝트가 손대지 않은 템플릿)은 반영.
+- 드라이버 등록이 필요하다: `git config merge.ours.driver true` (sync_from_baseline.sh, setup_new_project_with_upstream.sh가 자동 실행).
+- 임시 저장소로 동작 확인함 (양쪽 수정 → 프로젝트 유지, baseline만 수정 → 반영).
+- 주의: 프로젝트가 수정한 템플릿 파일에는 baseline의 템플릿 개선이 자동으로 들어가지 않는다. 필요하면 baseline 커밋을 참고해 수동 반영한다.
 
 ## 2. main 표준
 

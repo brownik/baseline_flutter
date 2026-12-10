@@ -47,6 +47,9 @@ if ! git diff-index --quiet HEAD --; then
     fi
 fi
 
+# 프로젝트 소유 영역(lib/project) 보호용 merge 드라이버 등록 (.gitattributes 참고)
+git config merge.ours.driver true
+
 # upstream fetch
 echo -e "${BLUE}📥 Baseline 최신 변경사항 가져오는 중...${NC}"
 git fetch upstream

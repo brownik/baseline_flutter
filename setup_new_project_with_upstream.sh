@@ -70,6 +70,8 @@ git remote rename origin upstream || true
 
 # 새 프로젝트 origin 추가
 git remote add origin "$NEW_GIT_URL"
+# 프로젝트 소유 영역(lib/project) 보호용 merge 드라이버 등록 (.gitattributes 참고)
+git config merge.ours.driver true
 
 echo "  ✓ upstream: $BASELINE_URL (baseline 원본)"
 echo "  ✓ origin: $NEW_GIT_URL (새 프로젝트)"
