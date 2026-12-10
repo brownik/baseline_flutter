@@ -42,3 +42,39 @@
 - Android debug/release APK: targetSdk 36, zipalign 16KB 검증 통과, key.properties 서명 확인.
 - iOS: flutter build ios --no-codesign 통과.
 - scratchpad에 fresh clone → rename_project.sh(test_app, kr.co.example.testapp) → build_runner → Android/iOS 빌드 통과 (google-services.json package_name만 검증용으로 수정).
+
+## 하위 프로젝트 점검 (2026-12-10)
+목표: baseline 업데이트를 하위 프로젝트가 git pull/merge로 받되, 프로젝트 고유 기능·키는 유지.
+
+### 대상
+- baseline 계열: maeul-e, dobanjang, donggucollect, nudesk, dongdong_e
+- 대상 아님(독립 구조): suwoncare(자체 구조), cheonan-ae(빈 템플릿, git 아님), treemap-flutter(자체 구조), depth_api(네이티브 플러그인)
+
+### git 관계
+- nudesk만 baseline과 이력 공유(merge-base 724822e). 나머지 4개는 공통 조상 없음. donggucollect·dobanjang·dongdong_e는 baseline git 이력보다 먼저 생성됨.
+- maeul-e, nudesk는 iOS xcodeproj 등이 untracked (baseline이 겪은 문제와 동일).
+- dobanjang은 점검 중에도 다른 세션이 커밋 중이었음 → 작업 시 충돌 주의.
+
+### 공통 원인
+1. 프로젝트 고유 기능이 공통 파일에 직접 섞임: main_web_screen.dart(300~400줄 차이), receive/send_bridge_key, router_util, di.dart, router_data, common_service/repository, 네이티브 SocialChannel·FirebaseChannel·FirebaseUtil·AppDelegate·MainActivity.
+2. 고유 값이 6~8개 파일에 흩어짐: build.gradle, strings.xml, Info.plist, pbxproj, keys.dart, urls.dart, app_config.dart, KakaoUtil.swift, FCMService.kt, NotificationUtil.kt 등.
+3. Kotlin 패키지 경로가 프로젝트마다 다름 → 네이티브 파일 경로·import가 전부 달라짐.
+4. 웹/서버 계약이 프로젝트마다 다름: 로그인 브리지 키(login/logout vs signIn/signOut), 소셜 타입(naver vs N), 공유(kakaoShare vs shareSns), postMessage 형식(Map 문자열 vs JSON 객체, maeul-e), CommonApiData 스키마, LocationData lat/lng 타입.
+5. 빌드 체계 차이: donggucollect·dongdong_e Groovy gradle, kapt/KSP 혼재, melos 6/7.
+
+### baseline 자체 버그 (코드로 확인함)
+- sign_in/sign_out_use_case가 type.name("naver")을 보내는데 네이티브는 "N"/"K" 분기 → 소셜 로그인 항상 실패.
+- iOS AnyCodable.toJsonObject()가 중첩 함수로 감싸져 아무 값도 반환하지 않음.
+- Android NaverUtil의 errorCode.toInt() → 문자열 에러 코드에서 NumberFormatException 가능.
+- background_images.bgSplash가 참조하는 assets/images/splash.png 파일 없음.
+
+### baseline으로 가져올 후보
+- maeul-e: App Link/Universal Link(AppLinkForwarderActivity, FlutterDeepLinkingEnabled=false), Install Referrer(선택 기능), Naver 에러 매핑(Android/iOS), base_screen _didBind 가드, getInitialLink try/catch
+- 여러 프로젝트: custom_bloc_observer onError 로깅, Dart openNavi 연결(baseline은 네이티브만 있음)
+- donggucollect: PrivacyInfo 추적/수집 키 명시
+
+### 프로젝트별 정리 필요 (발견)
+- 평문 서명 비밀번호 git 추적: maeul-e, dongdong_e, nudesk
+- dongdong_e: FCMService manifest 미등록(추정), README가 무관한 문서로 덮어써짐(미커밋), 네이버 지도 키 두 곳 불일치
+- donggucollect·dobanjang: debug AndroidManifest가 구 main manifest 전체 사본 → 정리한 권한이 debug에 재병합
+- nudesk: iOSBundleId 오타(helpdes), Info.plist에 dobanjang URLName 잔재, Google URL scheme 값이 API key로 보임
