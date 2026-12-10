@@ -15,7 +15,6 @@ import 'package:feature_image_viewer/cubit/image_viewer_cubit.dart';
 import 'package:feature_image_viewer/image_viewer_screen.dart';
 import 'package:feature_server/ui/view/server_view.dart';
 import 'package:feature_web/ui/cubit/main_web/main_web_cubit.dart';
-import 'package:feature_web/ui/main_web_screen.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,7 +79,7 @@ class RouterUtil {
                   BlocProvider(create: (_) => GetIt.I<OpenExternalLinkCubit>()),
                   ...?projectRoutes.mainWebProviders?.call(),
                 ],
-                child: MainWebScreen(key: _baseScreenKey),
+                child: projectRoutes.mainWebBuilder(_baseScreenKey),
               ),
               transitionsBuilder: (_, animation, __, child) =>
                   FadeTransition(opacity: animation, child: child),

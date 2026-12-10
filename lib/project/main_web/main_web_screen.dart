@@ -57,9 +57,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
-import '../util/receive_bridge_key.dart';
-import '../util/send_bridge_key.dart';
-import 'base/base_web_screen.dart';
+import 'receive_bridge_key.dart';
+import 'send_bridge_key.dart';
+import 'package:feature_web/ui/base/base_web_screen.dart';
 
 class MainWebScreen extends BaseWebScreen {
   const MainWebScreen({super.key, super.callback, super.handler});

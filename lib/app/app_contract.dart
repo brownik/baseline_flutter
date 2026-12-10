@@ -1,5 +1,6 @@
 // 프로젝트가 baseline 앱 골격(main, router)에 기여하는 값을 정의하는 계약 (baseline 소유)
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 /// main.dart가 읽는 프로젝트 설정. 인스턴스는 lib/project/project_app.dart(프로젝트 소유)에 둔다.
@@ -17,12 +18,17 @@ class ProjectApp {
 class ProjectRoutes {
   const ProjectRoutes({
     required this.splashBuilder,
+    required this.mainWebBuilder,
     this.mainWebProviders,
     this.routes = const [],
   });
 
   /// 앱 시작 화면(splash). provider 구성까지 프로젝트가 정한다.
   final GoRouterWidgetBuilder splashBuilder;
+
+  /// 메인 웹 화면. 브리지 key·handler가 프로젝트마다 다르므로 프로젝트가 만든다.
+  /// key는 router가 뒤로가기 처리를 위해 넘기는 값으로 반드시 화면에 전달한다.
+  final Widget Function(Key key) mainWebBuilder;
 
   /// 메인 웹 화면에 baseline 공통 provider 외에 추가로 제공할 provider.
   final List<BlocProvider> Function()? mainWebProviders;

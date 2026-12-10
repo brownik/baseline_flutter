@@ -19,8 +19,8 @@ import 'package:core_data/usecase/firebase/get_remote_config_use_case.dart';
 import 'package:core_data/usecase/firebase/get_token_use_case.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:baseline/ui/splash/bloc/splash_bloc_event.dart';
-import 'package:baseline/ui/splash/bloc/splash_bloc_state.dart';
+import 'package:baseline/project/splash/bloc/splash_bloc_event.dart';
+import 'package:baseline/project/splash/bloc/splash_bloc_state.dart';
 
 @lazySingleton
 class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
