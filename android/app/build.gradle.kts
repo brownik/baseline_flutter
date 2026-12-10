@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.google.gms.google-services")
@@ -11,11 +10,13 @@ plugins {
 
 android {
     namespace = "com.brownik.baseline"
-    ndkVersion = "27.0.12077973"
+    ndkVersion = "28.2.13676358"
     compileSdk = 36
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     externalNativeBuild {
@@ -91,10 +92,6 @@ android {
     }
 }
 
-kotlin {
-    jvmToolchain(17)
-}
-
 flutter {
     source = "../.."
 }
@@ -105,11 +102,11 @@ dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
 
     // Hilt
-    implementation("com.google.dagger:hilt-android:2.57.2")
-    ksp("com.google.dagger:hilt-android-compiler:2.57.2")
+    implementation("com.google.dagger:hilt-android:2.61")
+    ksp("com.google.dagger:hilt-android-compiler:2.61")
 
     // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
+    implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-config")
@@ -136,7 +133,7 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
     implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
-    implementation("com.squareup.okhttp3:logging-interceptor:5.3.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:5.3.2")
 
     // Lottie
     implementation("com.airbnb.android:lottie:6.7.1")
@@ -146,12 +143,12 @@ dependencies {
 
     // Social
     implementation("com.navercorp.nid:oauth:5.11.0")
-    implementation("com.kakao.sdk:v2-user:2.23.2")
-    implementation("com.kakao.sdk:v2-share:2.23.2")
-    implementation("com.kakao.sdk:v2-navi:2.23.2")
+    implementation("com.kakao.sdk:v2-user:2.26.0")
+    implementation("com.kakao.sdk:v2-share:2.26.0")
+    implementation("com.kakao.sdk:v2-navi:2.26.0")
 
     // Desugaring
-    implementation("androidx.window:window:1.5.0")
-    implementation("androidx.window:window-java:1.5.0")
+    implementation("androidx.window:window:1.5.1")
+    implementation("androidx.window:window-java:1.5.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
