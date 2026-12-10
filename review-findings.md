@@ -88,5 +88,5 @@
 - [x] 상태바 → 웹 상단 배경색에 맞춰 영역 색·아이콘 색 자동 (사용자 결정)
 - 대화면(sw≥600dp) 방향 고정 무시: 2027-04 대화면 품질 기준, 2027-08 API 37에서 opt-out 폐지. 가로/리사이즈 대응 범위 결정 필요
 - [x] 권한 재요청 → OS 기준 (사용자 결정)
-- FirebaseErrorState emit, 카카오톡 로그인 취소 시 계정 로그인 재진입, FCM 알림 탭 데이터 전달(현재 Dart 수신부 없음), SubWebDialog window.close 처리
-- Android 9 다운로드(WRITE 권한 미요청), usesCleartextTraffic 전역 허용(사내 http 서버 사용 여부 확인 필요)
+- [x] 토큰 실패: 진행 + 필요 시 재요청 (appConfig 조용히, getFcmToken/로그인은 실패 시 다이얼로그) / [x] 카카오톡 취소 시 계정 로그인 재진입 안 함 / [x] FCM 알림 탭 데이터 전달 / [x] SubWebDialog window.close
+- [x] Android 9 다운로드 storage 권한 / [x] http 기본 차단 + 프로젝트별 허용 도메인

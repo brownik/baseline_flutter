@@ -113,3 +113,12 @@
 ### 구현 메모
 - BaseWebScreen의 _controller는 onWebViewCreated에서 UA 조회를 await한 뒤 할당된다. 빠른 페이지는 onLoadStop이 먼저 올 수 있으므로 콜백이 넘겨주는 controller를 쓴다. (addJavaScriptHandler도 같은 이유로 초기 로드 중 브리지 호출을 놓칠 수 있음 — review-findings 항목)
 - Info.plist는 plutil로 수정하면 파일 전체가 재포맷되므로 텍스트로 수정한다.
+
+### 2차 사용자 결정 반영 (2026-12-10)
+- FCM 토큰 실패: splash는 진행, 메인 진입 후 백그라운드 재시도. appConfig는 조용히 재요청(5초), getFcmToken/로그인은 재요청 실패 시 에러 다이얼로그. 재요청 로직은 baseline FirebaseCubit.ensureFcmToken.
+- 카카오톡 로그인 취소: 계정 로그인으로 넘기지 않음 (그 외 실패는 기존처럼 fallback).
+- 알림 탭: native 보관(NotificationTapStore) + Dart pull(getNotificationTap) + 실행 중 신호. 템플릿은 SendBridgeKey.notificationTap으로 웹 전달. 각 프로젝트 웹에 수신 처리 추가 필요(새 계약).
+- window.close: SubWebDialog 닫음 (NICE 결과 읽는 중에는 무시).
+- Android 9 다운로드: PermissionType.storage (Android 9 이하만 WRITE, 그 외 즉시 허용).
+- http: 기본 차단. Android network_security_config.xml(프로젝트 소유), iOS ATS_EXCEPTION_DOMAINS(Project.xcconfig → 빌드 단계 스크립트). Android WebView도 cleartext 설정을 따르므로 프로젝트 적용 시 웹의 http 리소스 확인 필요.
+- 작업 중 발견해 고친 것: WebView controller/브리지 handler 등록이 UA 조회 await 뒤라 초기 브리지 호출·sendBridge 유실 가능 → 순서 변경. 템플릿 초기 처리가 about:blank에서 실행되던 문제. KSP 증분 캐시 오류 → ksp.incremental=false.

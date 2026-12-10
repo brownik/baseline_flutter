@@ -146,7 +146,9 @@ final projectRoutes = ProjectRoutes(
 | 파일 | 내용 |
 |---|---|
 | `android/project.properties` | applicationId, versionCode/Name, 앱 이름, APK 이름, scheme, 카카오/네이버 키 (build.gradle.kts가 resValue로 적용) |
-| `ios/Flutter/Project.xcconfig` | 번들 ID, 개발 팀, 표시/번들 이름, URL scheme, 카카오/네이버 키, Google/추가 scheme (Info.plist가 $(변수)로 참조) |
+| `ios/Flutter/Project.xcconfig` | 번들 ID, 개발 팀, 표시/번들 이름, URL scheme, 카카오/네이버 키, Google/추가 scheme (Info.plist가 $(변수)로 참조), ATS_EXCEPTION_DOMAINS(http 허용 도메인, 빌드 단계에서 Info.plist에 추가) |
+| `android/app/src/main/res/xml/network_security_config.xml` | http 허용 도메인, 인증서 고정 등 네트워크 보안 설정 |
+| `ios/Runner/Runner.entitlements` | 푸시, Apple 로그인, associated-domains |
 | `package/common/common_resource/lib/project/project_values.dart` | 스토어 ID, 서버 목록 기본값, contextPath, 이미지 다운로드 경로, 외부 서비스 키 |
 | `android/key.properties` | release 서명 (git 제외) |
 | `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` | Firebase 설정 (프로젝트가 교체, baseline은 변경하지 않음) |
@@ -164,7 +166,7 @@ final projectRoutes = ProjectRoutes(
 - 프로젝트 확장: `ios/Runner/project/ProjectHooks.swift` (프로젝트 소유) — `didFinishLaunching`, `registerChannels(messenger:)`, `handleOpenURL`. 프로젝트 전용 Swift 파일도 `ios/Runner/project/`에 둔다.
 
 ## 7. merge 규칙 대상 (.gitattributes, merge=ours)
-`lib/project/**`, `package/common/common_resource/lib/project/**`, `android/project.properties`, `ios/Flutter/Project.xcconfig`, `ios/Runner/project/**`
+`lib/project/**`, `package/common/common_resource/lib/project/**`, `android/project.properties`, `ios/Flutter/Project.xcconfig`, `ios/Runner/project/**`, `ios/Runner/Runner.entitlements`, `android/app/src/main/res/xml/network_security_config.xml`
 
 ## 8. 남은 일
 - 기존 프로젝트를 이 구조로 옮기는 마이그레이션 가이드 (dobanjang, donggucollect 적용하며 작성)
