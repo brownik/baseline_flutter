@@ -89,6 +89,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5E9AFDE1CFBE8895AE5C48A6 /* project */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = project;
+			sourceTree = "<group>";
+		};
 		C4A21116811AA7A24203D5DE /* channel */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -217,6 +224,7 @@
 				1E9B524D2EB9D4D300EC510F /* GoogleService-Info.plist */,
 				28B33566C5947221CC185428 /* SceneDelegate.swift */,
 				CBB63BBB64FECDD350FFC2BA /* PrivacyInfo.xcprivacy */,
+				5E9AFDE1CFBE8895AE5C48A6 /* project */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -274,6 +282,7 @@
 				C4A21116811AA7A24203D5DE /* channel */,
 				D64FB5ADAF37A9004E905861 /* model */,
 				C89DE68BE13EEF24C4B0A4AD /* util */,
+				5E9AFDE1CFBE8895AE5C48A6 /* project */,
 			);
 			name = Runner;
 			productName = Runner;

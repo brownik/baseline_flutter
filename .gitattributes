@@ -4,3 +4,4 @@ lib/project/** merge=ours
 package/common/common_resource/lib/project/** merge=ours
 android/project.properties merge=ours
 ios/Flutter/Project.xcconfig merge=ours
+ios/Runner/project/** merge=ours

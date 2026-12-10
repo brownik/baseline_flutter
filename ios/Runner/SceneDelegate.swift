@@ -20,6 +20,10 @@ class SceneDelegate: FlutterSceneDelegate {
     }
 
     private func handleSocialUrl(_ url: URL) -> Bool {
+        if ProjectHooks.handleOpenURL(url) {
+            return true
+        }
+
         if NidOAuth.shared.handleURL(url) == true {
             return true
         }

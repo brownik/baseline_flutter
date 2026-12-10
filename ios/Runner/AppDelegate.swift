@@ -31,6 +31,7 @@ import restart_app
         NetworkUtil.shared.`init`()
         NaverUtil.shared.`init`()
         KakaoUtil.shared.`init`()
+        ProjectHooks.didFinishLaunching(application)
 
         configureNotification(application: application)
 
@@ -50,6 +51,7 @@ import restart_app
         self.firebaseChannel = FirebaseChannel(messenger: messenger)
         self.socialChannel = SocialChannel(messenger: messenger)
         self.fileChannel = FileChannel(messenger: messenger)
+        ProjectHooks.registerChannels(messenger: messenger)
     }
 }
 
