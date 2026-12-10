@@ -39,6 +39,8 @@ import 'package:core_data/usecase/common/permission/cubit/permission_cubit_state
 import 'package:core_data/usecase/common/preferences/cubit/preferences_cubit.dart';
 import 'package:core_data/usecase/common/preferences/cubit/preferences_cubit_state.dart';
 import 'package:core_data/usecase/firebase/cubit/firebase_cubit.dart';
+import 'package:core_data/usecase/firebase/cubit/notification_tap/notification_tap_cubit.dart';
+import 'package:core_data/usecase/firebase/cubit/notification_tap/notification_tap_cubit_state.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit_state.dart';
 import 'package:core_data/usecase/social/share/cubit/share_cubit.dart';
@@ -83,6 +85,7 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   late SignCubit _signCubit;
   late OpenMapCubit _openMapCubit;
   late OpenExternalLinkCubit _openExternalLinkCubit;
+  late NotificationTapCubit _notificationTapCubit;
 
   StreamSubscription<Uri>? _appLinkSub;
 
@@ -108,6 +111,7 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
     _signCubit = context.read<SignCubit>();
     _openMapCubit = context.read<OpenMapCubit>();
     _openExternalLinkCubit = context.read<OpenExternalLinkCubit>();
+    _notificationTapCubit = context.read<NotificationTapCubit>();
 
     _observeBloc();
   }
@@ -155,6 +159,19 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         listener: (_, state) async {
           if (state is ImageErrorState) {
             CommonToast.makeToast(state.error ?? commonError);
+          }
+        },
+      ),
+      // 푸시 알림 탭 데이터를 웹으로 전달 (key와 형식은 프로젝트 웹 계약에 맞게 수정)
+      BlocListener<NotificationTapCubit, NotificationTapCubitState>(
+        listener: (context, state) {
+          if (state is NotificationTapReceivedState) {
+            sendBridge(
+              data: BridgeData(
+                key: SendBridgeKey.notificationTap.key,
+                data: state.data,
+              ).toJson(),
+            );
           }
         },
       ),
@@ -488,10 +505,13 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   @override
   Future<void> onLoadStop(WebUri? uri) async {
     super.onLoadStop(uri);
-    if (!initOnPageFinished) {
+    // WebView는 실제 페이지 전에 about:blank에서 onLoadStop이 먼저 온다. 웹이 준비된 첫 페이지에서만 초기 처리한다.
+    if (!initOnPageFinished && uri?.scheme != 'about') {
       _handleAppLink(AppLinkUtil.initialLink);
       AppLinkUtil.initialLink = null;
       initOnPageFinished = true;
+      // 알림 탭으로 앱이 실행됐다면(콜드 스타트) 웹이 준비된 지금 전달한다
+      _notificationTapCubit.check();
     }
   }
 
