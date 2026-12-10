@@ -131,3 +131,4 @@
 - 발견해 고친 것: 프로젝트 provider 계약 타입(List<BlocProvider> → List<SingleChildWidget>, 타입 추론 문제로 ProviderNotFound), baseline 작업 문서가 프로젝트 checklist/context-notes와 이름 충돌 → docs/baseline/으로 이동, README.md merge=ours.
 - 루트 pubspec.yaml은 프로젝트도 의존성을 추가하는 공유 파일이라 같은 위치 추가 시 충돌이 날 수 있음(1회 발생, 둘 다 유지로 해결).
 - 이관 에이전트가 제안한 baseline 보강 후보: project.properties UTF-8 읽기, 앱 namespace를 project.properties로, iOS TARGETED_DEVICE_FAMILY xcconfig화, iOS 다운로드 공유 시트 옵션, 색상 hook, ServerListData devServer 문자열 형식 허용, PreferencesCubit 실패 문구 전달, EXTRA_URL_SCHEME 빈 값 처리.
+- (2026-12-11) maeul-e, dongdong_e 이관에서 나온 baseline 보강: BaseWebScreen에 `appendAppUserAgent`(기본 true, false면 기본 UA 그대로 + initialSettings 적용. dongdong_e 배포본이 UA를 바꾸지 않음)와 `enablePullToRefresh`(기본 false, maeul-e 배포본에 있던 당겨서 새로고침) 추가. 기본값은 기존 동작 그대로.

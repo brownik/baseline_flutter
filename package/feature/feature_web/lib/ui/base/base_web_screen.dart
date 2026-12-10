@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:common_base/screen/base_screen.dart';
@@ -29,14 +30,18 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   InAppWebViewController? popupWebViewController;
 
   InAppWebView get _inAppWebView => InAppWebView(
-    initialSettings: _initialUserAgent == null
+    initialSettings: !appendAppUserAgent
+        ? _inAppWebViewSettings
+        : _initialUserAgent == null
         ? null
         : (InAppWebViewSettings()..userAgent = _initialUserAgent),
+    pullToRefreshController: _pullToRefreshController,
     windowId: windowId,
     initialUrlRequest: initialUrlRequest,
     onWebViewCreated: (controller) => onWebViewCreated(controller),
     onLoadStart: (_, uri) => onLoadStart(uri),
     onLoadStop: (controller, uri) {
+      _pullToRefreshController?.endRefreshing();
       _updateStatusBarAreaColor(controller);
       onLoadStop(uri);
     },
@@ -44,7 +49,12 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     onLoadResourceWithCustomScheme: (_, request) =>
         onLoadResourceWithCustomScheme(request),
     shouldOverrideUrlLoading: (_, action) => shouldOverrideUrlLoading(action),
-    onReceivedError: (_, request, error) => onReceivedError(request, error),
+    onReceivedError: (_, request, error) {
+      if (request.isForMainFrame ?? true) {
+        _pullToRefreshController?.endRefreshing();
+      }
+      onReceivedError(request, error);
+    },
     onReceivedHttpError: (_, request, response) =>
         onReceivedHttpError(request, response),
     onReceivedHttpAuthRequest: (_, challenge) =>
@@ -64,13 +74,22 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   );
 
   /// 메인 웹 화면에 배치할 WebView. applyUserAgentBeforeFirstLoad면 UA 준비 전까지 빈 위젯.
-  Widget get inAppWebView => applyUserAgentBeforeFirstLoad && !_userAgentReady
+  Widget get inAppWebView =>
+      applyUserAgentBeforeFirstLoad && appendAppUserAgent && !_userAgentReady
       ? const SizedBox.shrink()
       : _inAppWebView;
 
   /// true면 첫 요청부터 앱 UA(기본UA/version=…/os=…/suffix)를 보낸다. 기본 false(기존: 생성 후 setSettings로 적용).
   /// 웹이 첫 페이지 요청의 UA로 앱을 식별하는 프로젝트에서 override한다.
   bool get applyUserAgentBeforeFirstLoad => false;
+
+  /// false면 앱 정보를 UA에 붙이지 않고 WebView 기본 UA를 그대로 쓴다. 설정은 생성 시 initialSettings로 적용.
+  /// 기본 true. 웹이 기본 UA를 기대하는 프로젝트(이관 전 UA를 바꾸지 않던 프로젝트)에서 override한다.
+  bool get appendAppUserAgent => true;
+
+  /// true면 당겨서 새로고침을 켠다. 기본 false.
+  bool get enablePullToRefresh => false;
+  PullToRefreshController? _pullToRefreshController;
   String? _initialUserAgent;
   bool _userAgentReady = false;
 
@@ -98,7 +117,28 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   @override
   void initScreen() {
-    if (applyUserAgentBeforeFirstLoad) _prepareInitialUserAgent();
+    if (applyUserAgentBeforeFirstLoad && appendAppUserAgent) {
+      _prepareInitialUserAgent();
+    }
+    if (enablePullToRefresh) {
+      _pullToRefreshController = PullToRefreshController(
+        settings: PullToRefreshSettings(
+          color: Colors.grey.shade400,
+          backgroundColor: Colors.transparent,
+        ),
+        onRefresh: () async {
+          // iOS는 reload가 새로고침 표시를 끝내지 못하는 경우가 있어 현재 URL을 다시 로드한다.
+          if (Platform.isIOS) {
+            final url = await _controller?.getUrl();
+            if (url != null) {
+              await _controller?.loadUrl(urlRequest: URLRequest(url: url));
+              return;
+            }
+          }
+          await _controller?.reload();
+        },
+      );
+    }
     if (widget.handler != null) {
       widget.handler!(this);
     }
@@ -164,9 +204,13 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
       "})()";
 
   // _controller는 onWebViewCreated의 비동기 처리 후에 할당되므로 콜백이 넘겨준 controller를 쓴다.
-  Future<void> _updateStatusBarAreaColor(InAppWebViewController controller) async {
+  Future<void> _updateStatusBarAreaColor(
+    InAppWebViewController controller,
+  ) async {
     try {
-      final result = await controller.evaluateJavascript(source: _topColorScript);
+      final result = await controller.evaluateJavascript(
+        source: _topColorScript,
+      );
       final color = _parseCssColor(result?.toString());
       if (mounted && color != null && color != _webTopColor) {
         setState(() => _webTopColor = color);
@@ -191,7 +235,9 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     if (m == null) return null;
     final parts = m.group(1)!.split(',').map((e) => e.trim()).toList();
     if (parts.length < 3) return null;
-    final r = int.tryParse(parts[0]), g = int.tryParse(parts[1]), b = int.tryParse(parts[2]);
+    final r = int.tryParse(parts[0]),
+        g = int.tryParse(parts[1]),
+        b = int.tryParse(parts[2]);
     if (r == null || g == null || b == null) return null;
     if (parts.length >= 4 && (double.tryParse(parts[3]) ?? 1) == 0) return null;
     return Color.fromARGB(255, r, g, b);
@@ -199,7 +245,8 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   // 끝 슬래시 유무만 다른 URL은 같은 것으로 본다.
   bool _isMainUrl(String? url) {
-    String normalize(String v) => v.endsWith('/') ? v.substring(0, v.length - 1) : v;
+    String normalize(String v) =>
+        v.endsWith('/') ? v.substring(0, v.length - 1) : v;
     return url != null && normalize(url) == normalize(AppConfig.mainUrl);
   }
 
@@ -283,6 +330,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
       handlerName: javaScriptHandlerName,
       callback: (args) => addJavaScriptHandlerCallback(args.first),
     );
+    if (!appendAppUserAgent) return; // 설정은 initialSettings로 이미 적용됨
     final defaultUA = await controller.evaluateJavascript(
       source: 'navigator.userAgent',
     );
