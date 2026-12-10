@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.ComponentDialog
+import androidx.activity.addCallback
 import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -38,10 +40,9 @@ abstract class BaseDialogFragment<Binding : ViewDataBinding, Result> : DialogFra
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = object : Dialog(requireContext(), theme) {
-            override fun onBackPressed() {
-                if (canceledOnTouchOutside) onDialogBackPressed()
-            }
+        val dialog = ComponentDialog(requireContext(), theme)
+        dialog.onBackPressedDispatcher.addCallback(this) {
+            if (canceledOnTouchOutside) onDialogBackPressed()
         }
         return dialog
     }
