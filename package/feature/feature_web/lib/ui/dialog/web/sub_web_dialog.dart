@@ -55,6 +55,8 @@ class SubWebDialog<T> extends BaseDialog {
                       dotAll: true,
                     );
                     final match = regex.firstMatch(html);
+                    // getHtml을 기다리는 동안 사용자가 닫았을 수 있다.
+                    if (!context.mounted) return;
                     if (match == null) {
                       Navigator.of(context).pop();
                     } else {
@@ -64,7 +66,13 @@ class SubWebDialog<T> extends BaseDialog {
                         (m) => '"${m[1]}":',
                       );
                       raw = raw.replaceAll("'", '"');
-                      final data = jsonDecode(raw);
+                      // 파싱 실패 시 예외로 다이얼로그가 닫히지 않던 문제: 결과 없음과 동일하게 닫는다.
+                      dynamic data;
+                      try {
+                        data = jsonDecode(raw);
+                      } catch (e) {
+                        BaseLog.debugLog('SubWebDialog jsonDecode failed: $e');
+                      }
                       Navigator.of(context).pop(data);
                     }
                   }
