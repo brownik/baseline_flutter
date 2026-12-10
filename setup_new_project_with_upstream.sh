@@ -87,24 +87,24 @@ sed -i '' "s/description: \"BaseLine of Flutter\"/description: \"$NEW_PROJECT_NA
 # Android
 sed -i '' "s/rootProject.name = \"$OLD_PROJECT_NAME\"/rootProject.name = \"$NEW_PROJECT_NAME\"/g" android/settings.gradle.kts
 sed -i '' "s/namespace = \"$OLD_PACKAGE_NAME\"/namespace = \"$NEW_PACKAGE_NAME\"/g" android/app/build.gradle.kts
-sed -i '' "s/applicationId = \"$OLD_PACKAGE_NAME\"/applicationId = \"$NEW_PACKAGE_NAME\"/g" android/app/build.gradle.kts
-sed -i '' "s/\"BaseLine\"/\"${NEW_PROJECT_NAME}\"/g" android/app/build.gradle.kts
-sed -i '' "s/^APP_NAME=BaseLine$/APP_NAME=${NEW_PROJECT_NAME}/" android/gradle.properties
+# 프로젝트 고유 값은 android/project.properties (applicationId, 앱 이름, APK 이름)
+sed -i '' -e "s/^applicationId=.*/applicationId=$NEW_PACKAGE_NAME/" -e "s/^appLabel=.*/appLabel=$NEW_PROJECT_NAME/" -e "s/^apkName=.*/apkName=$NEW_PROJECT_NAME/" android/project.properties
 
 # iOS
-sed -i '' "s/$OLD_PACKAGE_NAME/$NEW_PACKAGE_NAME/g" ios/Runner.xcodeproj/project.pbxproj
+# 번들 ID와 표시 이름은 ios/Flutter/Project.xcconfig
+sed -i '' -e "s/^PRODUCT_BUNDLE_IDENTIFIER = .*/PRODUCT_BUNDLE_IDENTIFIER = $NEW_PACKAGE_NAME/" -e "s/^APP_DISPLAY_NAME = .*/APP_DISPLAY_NAME = $NEW_PROJECT_NAME/" -e "s/^APP_BUNDLE_NAME = .*/APP_BUNDLE_NAME = $NEW_PROJECT_NAME/" ios/Flutter/Project.xcconfig
 
 # Android 패키지 구조
 if [ -d "android/app/src/main/kotlin/$OLD_PACKAGE_PATH" ]; then
     mkdir -p "android/app/src/main/kotlin/$NEW_PACKAGE_PATH"
     cp -r android/app/src/main/kotlin/$OLD_PACKAGE_PATH/* "android/app/src/main/kotlin/$NEW_PACKAGE_PATH/"
-    find "android/app/src/main/kotlin/$NEW_PACKAGE_PATH" -name "*.kt" -type f -exec sed -i '' "s/$OLD_PACKAGE_NAME/$NEW_PACKAGE_NAME/g" {} \;
+    find "android/app/src/main/kotlin/$NEW_PACKAGE_PATH" -name "*.kt" -type f -exec perl -pi -e "s/\\Q$OLD_PACKAGE_NAME\\E(?!\\.core)/$NEW_PACKAGE_NAME/g" {} \;
     rm -rf android/app/src/main/kotlin/com/brownik
 fi
 
 # AndroidManifest.xml
 if [ -f "android/app/src/main/AndroidManifest.xml" ]; then
-    sed -i '' "s/$OLD_PACKAGE_NAME/$NEW_PACKAGE_NAME/g" android/app/src/main/AndroidManifest.xml
+    perl -pi -e "s/\\Q$OLD_PACKAGE_NAME\\E(?!\\.core)/$NEW_PACKAGE_NAME/g" android/app/src/main/AndroidManifest.xml
 fi
 
 # Dart imports
