@@ -122,3 +122,12 @@
 - Android 9 다운로드: PermissionType.storage (Android 9 이하만 WRITE, 그 외 즉시 허용).
 - http: 기본 차단. Android network_security_config.xml(프로젝트 소유), iOS ATS_EXCEPTION_DOMAINS(Project.xcconfig → 빌드 단계 스크립트). Android WebView도 cleartext 설정을 따르므로 프로젝트 적용 시 웹의 http 리소스 확인 필요.
 - 작업 중 발견해 고친 것: WebView controller/브리지 handler 등록이 UA 조회 await 뒤라 초기 브리지 호출·sendBridge 유실 가능 → 순서 변경. 템플릿 초기 처리가 about:blank에서 실행되던 문제. KSP 증분 캐시 오류 → ksp.incremental=false.
+
+## 이력 정리와 하위 프로젝트 이관 (2026-12-10)
+- GitHub(brownik/baseline_flutter)이 공개 저장소라 이력 정리: git filter-repo로 keystore 비밀번호 문자열을 ***REMOVED***로 치환, google-services.json/GoogleService-Info.plist를 전 이력에서 제거하고 .gitignore. GitHub에 force push(main, 태그). 정리 전 전체 백업: ~/Desktop/project/flutter/_baseline_backup/*.bundle
+- 이미 공개됐던 비밀번호는 이력 정리로 회수되지 않으므로 keystore 비밀번호 변경 권장. 사내 GitLab(.242) 저장소에는 옛 이력이 남아 있음(제거 예정).
+- 원본은 GitHub, 사내 GitLab(.245)이 pull mirror로 따라가는 구조로 결정 (.245 설정은 사용자 작업 대기).
+- dobanjang, donggucollect: 각 repo baseline-sync 브랜치에서 이관 완료. 이력 정리 후 이관 merge 커밋을 같은 tree로 새 이력에 재연결(commit-tree). 이후 baseline 커밋 2회를 일반 merge로 반영해 동기화 흐름 확인.
+- 발견해 고친 것: 프로젝트 provider 계약 타입(List<BlocProvider> → List<SingleChildWidget>, 타입 추론 문제로 ProviderNotFound), baseline 작업 문서가 프로젝트 checklist/context-notes와 이름 충돌 → docs/baseline/으로 이동, README.md merge=ours.
+- 루트 pubspec.yaml은 프로젝트도 의존성을 추가하는 공유 파일이라 같은 위치 추가 시 충돌이 날 수 있음(1회 발생, 둘 다 유지로 해결).
+- 이관 에이전트가 제안한 baseline 보강 후보: project.properties UTF-8 읽기, 앱 namespace를 project.properties로, iOS TARGETED_DEVICE_FAMILY xcconfig화, iOS 다운로드 공유 시트 옵션, 색상 hook, ServerListData devServer 문자열 형식 허용, PreferencesCubit 실패 문구 전달, EXTRA_URL_SCHEME 빈 값 처리.
