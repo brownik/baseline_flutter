@@ -25,70 +25,63 @@ class SubWebDialog<T> extends BaseDialog {
 
   @override
   Widget childWidget(BuildContext context) {
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<OpenExternalLinkCubit, OpenExternalLinkCubitState>(
-          listener: (_, state) {},
-        ),
-      ],
-      child: Column(
-        children: [
-          Container(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: CommonElevatedButton(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: IconImages.getIconImage(IconImages.btnCloseBlack),
-                ),
-                onPressed: () => Navigator.of(context).pop(),
+    return Column(
+      children: [
+        Container(
+          child: Align(
+            alignment: Alignment.topRight,
+            child: CommonElevatedButton(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: IconImages.getIconImage(IconImages.btnCloseBlack),
               ),
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ),
-          Expanded(
-            child: InAppWebView(
-              windowId: windowId,
-              onWebViewCreated: (controller) async {
-                _controller = controller
-                  ..setSettings(settings: _inAppWebViewSettings);
-              },
-              onLoadStop: (controller, uri) async {
-                BaseLog.debugLog('onLoadStop: $uri');
-                if (uri != null) {
-                  if (uri.path.contains('/api/nice/checkPlusSuccess')) {
-                    final html = await _controller?.getHtml();
-                    if (html != null) {
-                      final regex = RegExp(
-                        r'postMessage\(\s*(\{.*?\})\s*,',
-                        dotAll: true,
+        ),
+        Expanded(
+          child: InAppWebView(
+            windowId: windowId,
+            onWebViewCreated: (controller) async {
+              _controller = controller
+                ..setSettings(settings: _inAppWebViewSettings);
+            },
+            onLoadStop: (controller, uri) async {
+              BaseLog.debugLog('onLoadStop: $uri');
+              if (uri != null) {
+                if (uri.path.contains('/api/nice/checkPlusSuccess')) {
+                  final html = await _controller?.getHtml();
+                  if (html != null) {
+                    final regex = RegExp(
+                      r'postMessage\(\s*(\{.*?\})\s*,',
+                      dotAll: true,
+                    );
+                    final match = regex.firstMatch(html);
+                    if (match == null) {
+                      Navigator.of(context).pop();
+                    } else {
+                      var raw = match.group(1)!;
+                      raw = raw.replaceAllMapped(
+                        RegExp(r"(\w+)\s*:"),
+                        (m) => '"${m[1]}":',
                       );
-                      final match = regex.firstMatch(html);
-                      if (match == null) {
-                        Navigator.of(context).pop();
-                      } else {
-                        var raw = match.group(1)!;
-                        raw = raw.replaceAllMapped(
-                          RegExp(r"(\w+)\s*:"),
-                          (m) => '"${m[1]}":',
-                        );
-                        raw = raw.replaceAll("'", '"');
-                        final data = jsonDecode(raw);
-                        Navigator.of(context).pop(data);
-                      }
+                      raw = raw.replaceAll("'", '"');
+                      final data = jsonDecode(raw);
+                      Navigator.of(context).pop(data);
                     }
                   }
                 }
-              },
-              shouldOverrideUrlLoading: (_, action) async {
-                BaseLog.debugLog('shouldOverrideUrlLoading: ${action.request}');
+              }
+            },
+            shouldOverrideUrlLoading: (_, action) async {
+              BaseLog.debugLog('shouldOverrideUrlLoading: ${action.request}');
 
-                return NavigationActionPolicy.ALLOW;
-              },
-            ),
+              return NavigationActionPolicy.ALLOW;
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

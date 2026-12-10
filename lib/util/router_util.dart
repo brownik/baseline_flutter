@@ -1,6 +1,8 @@
 import 'package:common_base/screen/base_screen.dart';
 import 'package:common_model/common/router/router_data.dart';
 import 'package:common_model/util/image_viewer/image_viewer_data.dart';
+import 'package:core_data/usecase/common/external_link/cubit/open_external_link_cubit.dart';
+import 'package:core_data/usecase/firebase/cubit/firebase_cubit.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit.dart';
 import 'package:core_data/usecase/social/share/cubit/share_cubit.dart';
 import 'package:core_data/usecase/social/sign/cubit/sign_cubit.dart';
@@ -80,6 +82,8 @@ class RouterUtil {
                   BlocProvider.value(value: GetIt.I<FileDownloadBloc>()),
                   BlocProvider(create: (_) => GetIt.I<OpenMapCubit>()),
                   BlocProvider.value(value: GetIt.I<ShareCubit>()),
+                  BlocProvider(create: (_) => GetIt.I<FirebaseCubit>()),
+                  BlocProvider(create: (_) => GetIt.I<OpenExternalLinkCubit>()),
                 ],
                 child: MainWebScreen(key: _baseScreenKey),
               ),
