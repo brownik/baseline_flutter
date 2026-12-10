@@ -6,7 +6,15 @@ class NaverUtil: NSObject {
     private var channelListener: ChannelListener? = nil
     
     func `init`() {
-        NidOAuth.shared.initialize(appName: "", clientId: "", clientSecret: "", urlScheme: "")
+        // 5.2.0부터 SDK가 Info.plist를 직접 읽지 않으므로 Info.plist의 Nid* 값을 넘긴다.
+        // 프로젝트별 값은 Info.plist에서만 관리한다.
+        let info = Bundle.main.infoDictionary ?? [:]
+        NidOAuth.shared.initialize(
+            appName: info["NidAppName"] as? String ?? "",
+            clientId: info["NidClientID"] as? String ?? "",
+            clientSecret: info["NidClientSecret"] as? String ?? "",
+            urlScheme: info["NidUrlScheme"] as? String ?? ""
+        )
     }
     
     func signIn(
