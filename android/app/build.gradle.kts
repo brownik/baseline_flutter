@@ -148,6 +148,7 @@ dependencies {
     implementation("com.navercorp.nid:oauth:5.11.0")
     implementation("com.kakao.sdk:v2-user:2.23.2")
     implementation("com.kakao.sdk:v2-share:2.23.2")
+    implementation("com.kakao.sdk:v2-navi:2.23.2")
 
     // Desugaring
     implementation("androidx.window:window:1.5.0")

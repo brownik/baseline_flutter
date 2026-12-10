@@ -24,4 +24,5 @@ data class OpenNaviData(
     override val lat: String,
     override val lng: String,
     val title: String? = "",
+    val socialType: String? = "",
 ) : LocationData()

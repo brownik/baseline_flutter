@@ -11,7 +11,7 @@ import com.brownik.baseline.R
 import com.brownik.baseline.channel.base.BaseBasicMessageChannel
 import com.brownik.baseline.model.BaseSerializable
 import com.brownik.baseline.model.common.channel.ChannelReceiveData
-import com.brownik.baseline.model.social.OpenMapData
+import com.brownik.baseline.model.common.OpenMapData
 import com.brownik.baseline.model.social.SocialTypeData
 import com.brownik.baseline.model.social.kakao.share.KakaoShareTemplateData
 import com.brownik.baseline.util.extension.decodeFromString
@@ -24,7 +24,7 @@ import com.kakao.sdk.navi.NaviClient
 import com.kakao.sdk.navi.model.CoordType
 import com.kakao.sdk.navi.model.Location
 import com.kakao.sdk.navi.model.NaviOption
-import com.brownik.baseline.model.social.OpenNaviData
+import com.brownik.baseline.model.common.OpenNaviData
 import com.brownik.baseline.model.social.SnsShareData
 import com.brownik.baseline.model.social.sms.SmsShareData
 import com.brownik.baseline.util.social.sms.SnsUtil

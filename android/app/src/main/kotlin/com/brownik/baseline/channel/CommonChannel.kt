@@ -13,7 +13,7 @@ import io.flutter.plugin.common.BasicMessageChannel.MessageHandler
 import com.brownik.baseline.R
 import com.brownik.baseline.channel.base.BaseBasicMessageChannel
 import com.brownik.baseline.model.BaseSerializable
-import com.brownik.baseline.model.LinkData
+import com.brownik.baseline.model.common.LinkData
 import com.brownik.baseline.model.common.channel.ChannelReceiveData
 import com.brownik.baseline.model.common.`package`.PackageInfoData
 import com.brownik.baseline.model.common.permission.RequestPermissionData
