@@ -1,3 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- baseline 공통 네이티브 코드 라이브러리 manifest (앱 manifest에 병합됨) -->
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <!-- 카카오맵 설치 확인 (SocialChannel openMap). Android 11+는 선언이 없으면 resolveActivity가 항상 null -->
+        <package android:name="net.daum.android.map" />
+    </queries>
+</manifest>
