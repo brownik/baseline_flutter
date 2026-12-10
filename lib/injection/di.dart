@@ -11,7 +11,6 @@ import 'di.config.dart';
 final getIt = GetIt.instance;
 
 @InjectableInit(
-  includeMicroPackages: true,
   externalPackageModulesBefore: [
     ExternalModule(CoreNetworkPackageModule),
     ExternalModule(CoreDataPackageModule),
