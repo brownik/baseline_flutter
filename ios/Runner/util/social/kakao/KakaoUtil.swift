@@ -9,7 +9,8 @@ class KakaoUtil: NSObject {
     
     private var channelListener: ChannelListener? = nil
     
-    private let appKey: String = ""
+    // 프로젝트별 값은 Info.plist의 KAKAO_APP_KEY에서만 관리한다.
+    private let appKey: String = Bundle.main.object(forInfoDictionaryKey: "KAKAO_APP_KEY") as? String ?? ""
     
     func `init`() {
         KakaoSDK.initSDK(appKey: self.appKey)
