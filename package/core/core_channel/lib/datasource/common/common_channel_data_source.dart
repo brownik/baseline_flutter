@@ -13,4 +13,6 @@ abstract class CommonChannelDataSource {
   Future<ResultState> putPreferences(ChannelSendData data);
 
   Future<ResultState> getPreferences(ChannelSendData data);
+
+  Future<ResultState> restoreCredential(ChannelSendData data);
 }

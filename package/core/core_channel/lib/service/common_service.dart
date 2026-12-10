@@ -33,4 +33,11 @@ class CommonService {
 
   Future<ResultState> getPreferences(ChannelSendData data) =>
       _basicMessageChannel.sendAndReceive(data);
+
+  // Restore Credentials: 키 생성/조회는 Google Play 서비스 응답을 기다리므로 timeout을 넉넉히 둔다.
+  Future<ResultState> restoreCredential(ChannelSendData data) =>
+      _basicMessageChannel.sendAndReceive(
+        data,
+        timeout: const Duration(seconds: 30),
+      );
 }

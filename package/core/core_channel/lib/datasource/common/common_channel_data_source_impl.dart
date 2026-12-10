@@ -36,4 +36,8 @@ class CommonChannelDataSourceImpl implements CommonChannelDataSource {
   @override
   Future<ResultState> getPreferences(ChannelSendData data) =>
       _commonService.getPreferences(data);
+
+  @override
+  Future<ResultState> restoreCredential(ChannelSendData data) =>
+      _commonService.restoreCredential(data);
 }

@@ -17,6 +17,10 @@ class CommonRepositoryImpl implements CommonRepository {
       _channelDataSource.getPreferences(data);
 
   @override
+  Future<ResultState> restoreCredential(ChannelSendData data) =>
+      _channelDataSource.restoreCredential(data);
+
+  @override
   Future<ResultState> requestPermission(ChannelSendData data) =>
       _channelDataSource.requestPermission(data);
 

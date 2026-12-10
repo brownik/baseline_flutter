@@ -77,6 +77,10 @@ dependencies {
     // Lottie
     api("com.airbnb.android:lottie:6.7.1")
 
+    // Restore Credentials (Google Play Zero-Tap Sign-In 복원, 2027-04 필수). 1.5.0 이상 필요
+    api("androidx.credentials:credentials:1.6.0")
+    api("androidx.credentials:credentials-play-services-auth:1.6.0")
+
     // Serialization
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 

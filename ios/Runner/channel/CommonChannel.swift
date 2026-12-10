@@ -45,6 +45,9 @@ class CommonChannel: BaseBasicMessageHandler, PermissionResultListener {
             handlePutPreferences(data: data, listener: listener)
         case "getPreferences":
             handleGetPreferences(data: data, listener: listener)
+        // Google Play Zero-Tap Sign-In 복원(Restore Credentials)은 Android 전용
+        case "createRestoreCredential", "getRestoreCredential", "clearRestoreCredential":
+            listener.onSuccess(RestoreCredentialResultData(reason: "unsupported"))
         default:
             listener.onError(Messages.commonError)
         }

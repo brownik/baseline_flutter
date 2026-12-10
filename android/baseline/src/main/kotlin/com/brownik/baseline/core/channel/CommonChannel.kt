@@ -2,6 +2,13 @@
 // 전달. 권한 결과는 PermissionUtil이 비동기로 통보하므로 진행 중인 reply를 별도 슬롯에 보관.
 package com.brownik.baseline.core.channel
 
+import com.brownik.baseline.core.model.identity.RestoreCredentialRequestData
+import com.brownik.baseline.core.model.identity.RestoreCredentialResultData
+import com.brownik.baseline.core.util.RestoreCredentialUtil
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -55,10 +62,33 @@ class CommonChannel(
                 "openExternalLink" -> handleOpenExternalLink(data, listener)
                 "putPreferences" -> handlePutPreferences(data, listener)
                 "getPreferences" -> handleGetPreferences(data, listener)
+                "createRestoreCredential" -> handleRestoreCredential(data, listener) {
+                    RestoreCredentialUtil.create(activity, it!!)
+                }
+                "getRestoreCredential" -> handleRestoreCredential(data, listener) {
+                    RestoreCredentialUtil.get(activity, it!!)
+                }
+                "clearRestoreCredential" -> handleRestoreCredential(null, listener) {
+                    RestoreCredentialUtil.clear(activity)
+                }
                 else -> listener.onError()
             }
         } catch (e: Exception) {
             listener.onError()
+        }
+    }
+
+    // Restore Credentials는 suspend API라 코루틴에서 실행하고, 결과(성공/사유)는 항상 데이터로 응답한다.
+    private val restoreCredentialScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    private fun handleRestoreCredential(
+        data: ChannelReceiveData?,
+        listener: ChannelListener,
+        block: suspend (requestJson: String?) -> RestoreCredentialResultData,
+    ) {
+        val requestJson = data?.data?.deserialization<RestoreCredentialRequestData>()?.requestJson
+        restoreCredentialScope.launch {
+            listener.onSuccess(block(requestJson))
         }
     }
 

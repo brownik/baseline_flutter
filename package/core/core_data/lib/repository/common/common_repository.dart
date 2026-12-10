@@ -4,6 +4,8 @@ import 'package:common_model/state/result_state.dart';
 abstract class CommonRepository {
   Future<ResultState> getPreferences(ChannelSendData data);
 
+  Future<ResultState> restoreCredential(ChannelSendData data);
+
   Future<ResultState> requestPermission(ChannelSendData data);
 
   Future<ResultState> openSettings(ChannelSendData data);
