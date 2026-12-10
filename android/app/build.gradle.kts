@@ -76,6 +76,10 @@ android {
         resValue("string", "client_id", projectValue("naverClientId"))
         resValue("string", "client_secret", projectValue("naverClientSecret"))
         resValue("string", "client_name", projectValue("naverClientName"))
+        // 비어 있으면 baseline 라이브러리 기본값(NUBIZ_HELP_DESK_CHANNEL) 사용
+        projectValue("notificationChannelId").takeIf { it.isNotEmpty() }?.let {
+            resValue("string", "notification_channel_id", it)
+        }
     }
 
     signingConfigs {

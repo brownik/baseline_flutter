@@ -6,4 +6,6 @@
     <string name="client_id" translatable="false"></string>
     <string name="client_secret" translatable="false"></string>
     <string name="client_name" translatable="false"></string>
+    <!-- 알림 채널 ID 기본값. 프로젝트는 android/project.properties의 notificationChannelId로 지정 -->
+    <string name="notification_channel_id" translatable="false">NUBIZ_HELP_DESK_CHANNEL</string>
 </resources>
