@@ -1,0 +1,127 @@
+# baseline 구조 표준안 (초안, 2026-12-10)
+
+목표: 하위 프로젝트가 `git pull upstream`으로 baseline 업데이트를 받되, 프로젝트 고유 기능·키·웹 계약·서비스 흐름은 그대로 유지한다.
+
+## 1. 소유 경계
+
+| 영역 | 소유 | baseline 업데이트 시 |
+|---|---|---|
+| `lib/main.dart`, `lib/injection/di.dart`, `lib/util/router_util.dart` | baseline 표준 | 그대로 반영 |
+| `package/common/*`, `package/core/*`, `package/feature/*` (baseline 패키지) | baseline | 그대로 반영 |
+| Android/iOS 네이티브 공통 코드 (채널, 유틸, 모델) | baseline | 그대로 반영 |
+| `lib/project/**` (프로젝트 설정, 라우트, DI, 전역 provider) | 프로젝트 | baseline은 최초 템플릿만 제공, 이후 갱신하지 않음 |
+| `lib/ui/splash/**` | 프로젝트 | 템플릿만 |
+| 브리지 key·웹용 data model·key별 handler | 프로젝트 | 템플릿만 |
+| 프로젝트 전용 패키지 (`package/feature/feature_map` 등) | 프로젝트 | 해당 없음 |
+| 고유 값 (applicationId, 키, 서버 URL, 앱 이름, 아이콘, Firebase 설정) | 프로젝트 전용 설정 파일 | 해당 없음 |
+
+## 2. main 표준
+
+baseline이 소유하고, 프로젝트별 차이는 `lib/project/project_app.dart`의 값으로만 표현한다.
+
+```dart
+// lib/main.dart (baseline 소유)
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureDependencies();               // baseline + 프로젝트 모듈 등록 완료까지 대기
+  Bloc.observer = CustomBlocObserver();
+  AppLinkUtil.initialLink = await AppLinkUtil.safeInitialLink(); // 실패 시 null (try/catch)
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        // baseline 공통 전역 provider (lazySingleton은 .value)
+        BlocProvider.value(value: GetIt.I<AppLinkBloc>()),
+        BlocProvider.value(value: GetIt.I<PreferencesCubit>()),
+        BlocProvider.value(value: GetIt.I<PermissionCubit>()),
+        BlocProvider(create: (_) => GetIt.I<FirebaseCubit>()),
+        ...projectApp.globalProviders,          // 프로젝트 추가 전역 provider
+      ],
+      child: MaterialApp.router(
+        routerConfig: RouterUtil.router,
+        builder: projectApp.fixTextScale ? fixedTextScaleBuilder : null,
+      ),
+    ),
+  );
+}
+```
+
+```dart
+// lib/project/project_app.dart (프로젝트 소유)
+final projectApp = ProjectApp(
+  fixTextScale: true,          // maeul-e, nudesk: 시스템 글자 크기 무시 (현재 동작 유지)
+  globalProviders: [],
+);
+```
+
+현재 프로젝트 동작과의 대응:
+- FirebaseCubit 전역 제공: maeul-e, dobanjang, nudesk, dongdong_e가 이미 사용 → 표준에 포함 (나머지 프로젝트는 추가만 되고 흐름 변화 없음)
+- 초기 딥링크 try/catch: maeul-e, dobanjang 방식 → 표준에 포함 (실패 시 null, 기존과 동일하게 링크 없이 시작)
+- `await configureDependencies()` / `await _init()`: donggucollect, nudesk, dongdong_e는 await 없음 → 표준에서 await (등록 완료 전 접근 race만 제거, 흐름 동일)
+- 글자 크기 고정: maeul-e, nudesk만 → 프로젝트 옵션
+
+## 3. DI 표준
+
+baseline 패키지 모듈은 baseline `di.dart`가, 프로젝트 패키지 모듈은 프로젝트 파일이 별도 initializer로 등록한다.
+
+```dart
+// lib/injection/di.dart (baseline 소유)
+@InjectableInit(externalPackageModulesBefore: [/* baseline 패키지 모듈 */])
+Future<void> configureDependencies() async {
+  await getIt.init();
+  await configureProjectDependencies(getIt);   // lib/project/project_di.dart
+}
+```
+
+```dart
+// lib/project/project_di.dart (프로젝트 소유)
+@InjectableInit(
+  initializerName: 'initProject',
+  externalPackageModulesBefore: [
+    ExternalModule(FeatureMapPackageModule),       // 예: maeul-e, dongdong_e
+    ExternalModule(FeatureQrScannerPackageModule), // 예: donggucollect, dongdong_e
+  ],
+)
+Future<void> configureProjectDependencies(GetIt getIt) async => getIt.initProject();
+```
+
+- 구현 시 검증: 같은 앱 패키지에 `@InjectableInit`이 두 개면 lib/의 `@injectable` 클래스가 양쪽에 중복 등록될 수 있으므로 `generateForDir`로 스캔 범위를 나눈다 (예: 프로젝트 initializer는 외부 모듈만 등록).
+- injectable 3에서 제거된 `includeMicroPackages`는 표준에서 삭제 (현재 maeul-e, donggucollect, nudesk, dongdong_e에 남아 있음, 동작 영향 없음)
+- feature_image_viewer는 baseline 모듈로 항상 등록 (dobanjang, donggucollect는 등록만 추가되고 사용 경로는 그대로)
+
+## 4. router 표준
+
+baseline이 골격(splash → shell(main web + 서버 선택 뷰) → baseline 화면)을 소유하고, 프로젝트가 splash 화면, 메인 웹 화면 추가 provider, 고유 라우트를 기여한다.
+
+```dart
+// lib/util/router_util.dart (baseline 소유) — 구조
+GoRouter(
+  routes: [
+    GoRoute(path: splash, builder: projectRoutes.splashBuilder),   // 프로젝트 splash
+    ShellRoute(
+      builder: /* 서버 선택 뷰 등 baseline 공통 */,
+      routes: [
+        GoRoute(path: mainWeb, pageBuilder: /* baseline 공통 provider + projectRoutes.mainWebProviders */),
+        GoRoute(path: imageViewer, ...),                            // baseline 화면
+        ...projectRoutes.routes,                                    // 프로젝트 화면 (mapping, qrScanner, phoneSign 등)
+      ],
+    ),
+  ],
+)
+```
+
+```dart
+// lib/project/project_routes.dart (프로젝트 소유)
+final projectRoutes = ProjectRoutes(
+  splashBuilder: (_, __) => /* 프로젝트 splash + provider */,
+  mainWebProviders: [ /* OpenNaviCubit, MainWebSectionCubit 등 프로젝트 브리지가 쓰는 것 */ ],
+  routes: [ /* GoRoute(path: ProjectRoutePath.mapping, ...) */ ],
+);
+```
+
+- 라우트 경로: baseline 경로는 `RouterData`(baseline), 프로젝트 경로는 `lib/project`의 상수로 분리 (현재는 프로젝트가 공유 enum `RouterData`에 직접 추가해 충돌)
+- 메인 웹 화면 공통 provider: lazySingleton은 `.value`, factory는 `create` (baseline 등록 방식 기준으로 통일)
+
+## 5. 아직 정하지 않은 것 (다음 단계)
+- 브리지 handler를 프로젝트로 넘기는 방식 (MainWebScreen이 프로젝트 BridgeHandler에 위임)
+- 고유 값 파일 형식 (Android `project.properties`, iOS `Project.xcconfig`, Dart 설정)
+- 기존 프로젝트의 SignBloc/ImageBloc 등 baseline에서 바뀐 클래스를 프로젝트 브리지에서 어떻게 맞출지 (프로젝트 적용 단계에서 프로젝트별로 처리)
