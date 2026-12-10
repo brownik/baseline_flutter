@@ -59,8 +59,11 @@ object KakaoUtil {
             ) { token, error ->
                 if (token != null) {
                     getMe(token)
+                } else if (error is ClientError && error.reason == ClientErrorCause.Cancelled) {
+                    // 사용자가 카카오톡에서 직접 취소한 경우는 계정 로그인으로 넘기지 않는다 (카카오 공식 가이드)
+                    handleError(error)
                 } else {
-                    // KakaoTalk 흐름 실패(cancel 포함) → KakaoAccount fallback.
+                    // 그 외 KakaoTalk 흐름 실패(token/error 둘 다 null 포함) → KakaoAccount fallback.
                     UserApiClient.instance.loginWithKakaoAccount(
                         context,
                         serviceTerms = serviceTerms,

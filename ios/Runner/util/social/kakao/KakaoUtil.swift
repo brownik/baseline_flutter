@@ -35,8 +35,13 @@ class KakaoUtil: NSObject {
                     self.getMe(token!)
                 }
                 
-                if error != nil {
-                    UserApi.shared.loginWithKakaoAccount(completion: completion)
+                if let error = error {
+                    // 사용자가 카카오톡에서 직접 취소한 경우는 계정 로그인으로 넘기지 않는다 (카카오 공식 가이드)
+                    if case SdkError.ClientFailed(reason: .Cancelled, _) = error {
+                        self.handleError(error)
+                    } else {
+                        UserApi.shared.loginWithKakaoAccount(completion: completion)
+                    }
                 }
             }
         } else {
