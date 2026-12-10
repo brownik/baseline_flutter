@@ -27,8 +27,14 @@ class _SplashScreenState extends BaseScreenState<SplashScreen> {
   @override
   bool get backPressEnable => false;
 
+  // BlocConsumer.listener는 초기 상태에서 호출되지 않으므로 첫 이벤트는 여기서 보낸다.
+  // _splashBloc은 bindDependencies(didChangeDependencies)에서 할당되므로 첫 프레임 이후에 보낸다.
   @override
-  void initScreen() {}
+  void initScreen() {
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _splashBloc.add(SplashGetPackageInfoEvent()),
+    );
+  }
 
   @override
   void bindDependencies() {
@@ -58,9 +64,7 @@ class _SplashScreenState extends BaseScreenState<SplashScreen> {
           alignment: Alignment.topCenter,
           child: BlocConsumer<SplashBloc, SplashBlocState>(
             listener: (context, state) {
-              if (state is SplashInitialState) {
-                _splashBloc.add(SplashGetPackageInfoEvent());
-              } else if (state is SplashSuccessPackageInfoState) {
+              if (state is SplashSuccessPackageInfoState) {
                 AppConfig.packageInfo = state.packageInfo;
                 _splashBloc.add(SplashGetServerInfoEvent());
               } else if (state is SplashErrorPackageInfoState) {
