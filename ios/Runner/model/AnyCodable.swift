@@ -35,6 +35,13 @@ public struct AnyCodable: Codable {
         switch value {
         case nil:
             try container.encodeNil()
+        // JSONSerialization을 거친 숫자는 NSNumber라 0/1이 Bool case에 걸린다. 실제 Bool(CFBoolean)만 Bool로 인코딩
+        case let number as NSNumber where CFGetTypeID(number) != CFBooleanGetTypeID():
+            if CFNumberIsFloatType(number) {
+                try container.encode(number.doubleValue)
+            } else {
+                try container.encode(number.int64Value)
+            }
         case let boolVal as Bool:
             try container.encode(boolVal)
         case let intVal as Int:
