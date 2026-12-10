@@ -1,5 +1,5 @@
 import 'package:common_base/view/base_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CommonElevatedButton extends BaseView {
   const CommonElevatedButton({

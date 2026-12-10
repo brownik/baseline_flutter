@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum DefaultColors {
   main(Color(0xff5223ff), WidgetStatePropertyAll(Color(0xff5223ff))),

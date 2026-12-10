@@ -4,7 +4,7 @@ import 'package:common_resource/image/icon_images.dart';
 import 'package:common_ui/etc/common_progress_indicator.dart';
 import 'package:common_ui/text/common_text.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget shimmerImage({
   bool isLoaded = false,

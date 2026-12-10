@@ -5,7 +5,7 @@ import 'package:common_resource/image/icon_images.dart';
 import 'package:common_ui/button/common_elevated_button.dart';
 import 'package:common_util/base_log.dart';
 import 'package:core_data/usecase/common/external_link/cubit/open_external_link_cubit_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:core_data/usecase/common/external_link/cubit/open_external_link_cubit.dart';

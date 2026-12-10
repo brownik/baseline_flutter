@@ -1,7 +1,7 @@
 import 'package:common_base/view/dialog/base_dialog.dart';
 import 'package:common_resource/strings/messages.dart';
 import 'package:common_ui/text/common_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CommonConfirmDialog extends BaseDialog {
   CommonConfirmDialog({

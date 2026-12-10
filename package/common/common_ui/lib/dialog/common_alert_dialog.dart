@@ -2,7 +2,7 @@ import 'package:common_base/view/dialog/base_dialog.dart';
 import 'package:common_resource/colors/default_colors.dart';
 import 'package:common_resource/strings/messages.dart';
 import 'package:common_ui/text/common_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../button/common_text_button.dart';
 

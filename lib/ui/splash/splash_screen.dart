@@ -7,7 +7,7 @@ import 'package:common_ui/dialog/common_alert_dialog.dart';
 import 'package:common_ui/text/common_text.dart';
 import 'package:common_util/app_config.dart';
 import 'package:common_util/url_launcher/url_launcher_util.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'bloc/splash_bloc.dart';

@@ -2,7 +2,7 @@ import 'package:common_ui/dropdown/base/base_dropdown_button.dart';
 import 'package:common_ui/dropdown/base/base_dropdown_item.dart';
 import 'package:common_ui/text/common_text.dart';
 import 'package:feature_server/ui/dropdown/server_dropdown_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ServerDropdownButton extends BaseDropdownButton<(String, String)> {
   const ServerDropdownButton({

@@ -21,6 +21,8 @@ dependencies:
 
   fade_shimmer:
 
+  material_ui:
+  cupertino_ui:
 dev_dependencies:
   flutter_lints:
 

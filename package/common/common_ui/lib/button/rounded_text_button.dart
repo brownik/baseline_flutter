@@ -1,7 +1,7 @@
 import 'package:common_base/view/base_view.dart';
 import 'package:common_ui/etc/common_style.dart';
 import 'package:common_ui/text/common_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RoundedTextButton extends BaseView {
   const RoundedTextButton({

@@ -1,5 +1,5 @@
 import 'package:common_base/view/base_view.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 abstract class BasePageView<T> extends BaseView {
   final List<T> itemList;

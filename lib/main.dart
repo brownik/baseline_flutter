@@ -3,7 +3,7 @@ import 'package:common_util/observer/custom_bloc_observer.dart';
 import 'package:core_data/usecase/common/app_link/bloc/app_link_bloc.dart';
 import 'package:core_data/usecase/common/permission/cubit/permission_cubit.dart';
 import 'package:core_data/usecase/common/preferences/cubit/preferences_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:baseline/util/router_util.dart';

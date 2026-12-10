@@ -1,7 +1,7 @@
 import 'package:common_base/view/base_view.dart';
 import 'package:common_resource/colors/default_colors.dart';
 import 'package:common_ui/text/common_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CommonTextButton extends BaseView {
   const CommonTextButton({

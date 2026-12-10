@@ -13,7 +13,7 @@ import 'package:common_util/app_config.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc_event.dart';
 import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'cubit/image_viewer_cubit.dart';

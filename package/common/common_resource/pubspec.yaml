@@ -7,6 +7,8 @@ dependencies:
   flutter:
     sdk: flutter
 
+  cupertino_ui:
+  material_ui:
 dev_dependencies:
   flutter_lints:
 

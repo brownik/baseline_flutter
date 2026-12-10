@@ -53,7 +53,7 @@ import 'package:core_data/usecase/util/image/cubit/image_cubit_state.dart';
 import 'package:feature_web/ui/cubit/main_web/main_web_cubit.dart';
 import 'package:feature_web/ui/cubit/main_web/main_web_cubit_state.dart';
 import 'package:feature_web/ui/dialog/web/sub_web_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
