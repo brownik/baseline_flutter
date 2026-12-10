@@ -41,6 +41,14 @@ object PermissionUtil {
             else -> arrayOf()
         },
         // Android 12(API 31)+는 FINE만 단독 요청하면 시스템이 요청을 무시한다. COARSE와 함께 요청한다.
+        // 파일 다운로드: Android 9 이하는 공용 저장소 쓰기에 WRITE 권한 필요, 10+는 MediaStore라 권한 불필요(빈 배열 → 허용)
+        "storage" to when {
+            Build.VERSION.SDK_INT <= Build.VERSION_CODES.P -> arrayOf(
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            )
+
+            else -> arrayOf()
+        },
         "location" to arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION,

@@ -3,7 +3,9 @@ enum PermissionType {
   gallery(name: 'gallery', description: '사진첩'),
   bluetooth(name: 'bluetooth', description: '블루투스'),
   location(name: 'location', description: '위치'),
-  notification(name: 'notification', description: '알람');
+  notification(name: 'notification', description: '알람'),
+  // 파일 저장. Android 9(API 28) 이하에서만 실제 권한을 요청하고 그 외에는 항상 허용으로 응답한다.
+  storage(name: 'storage', description: '저장공간');
 
   const PermissionType({
     required this.name,

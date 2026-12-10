@@ -1,12 +1,16 @@
 // 파일 다운로드 상태 머신 Bloc. 단일 작업 진행 추적 + 타임아웃 가드로 native 콜백 누락에 안전.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:common_base/bloc/base_bloc.dart';
+import 'package:common_model/common/permission/permission_type.dart';
+import 'package:common_resource/strings/messages.dart';
 import 'package:common_model/state/result_state.dart';
 import 'package:common_model/util/file/download/request/download_request_data.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../common/permission/request_permission_use_case.dart';
 import '../../file_download_use_case.dart';
 import 'file_download_bloc_event.dart';
 import 'file_download_bloc_state.dart';
@@ -15,6 +19,7 @@ import 'file_download_bloc_state.dart';
 class FileDownloadBloc
     extends BaseBloc<FileDownloadBlocEvent, FileDownloadBlocState> {
   final FileDownloadUseCase _useCase;
+  final RequestPermissionUseCase _requestPermissionUseCase;
 
   // native 콜백 누락 방어용 최대 대기 시간.
   static const Duration _downloadTimeout = Duration(seconds: 60);
@@ -23,10 +28,21 @@ class FileDownloadBloc
   Timer? _timeoutTimer;
   DownloadRequestData? _currentJob;
 
-  FileDownloadBloc(this._useCase) : super(FileDownloadIdleState()) {
+  FileDownloadBloc(this._useCase, this._requestPermissionUseCase)
+    : super(FileDownloadIdleState()) {
     on<FileDownloadStartEvent>(_onStart);
     on<FileDownloadCompleteEvent>(_onComplete);
     on<FileDownloadErrorEvent>(_onError);
+  }
+
+  Future<bool> _hasStoragePermission() async {
+    final result = await _requestPermissionUseCase.invoke([
+      PermissionType.storage.name,
+    ]);
+    return switch (result) {
+      Success(:final data) => data.granted == true,
+      _ => false,
+    };
   }
 
   Future<void> _onStart(
@@ -40,6 +56,14 @@ class FileDownloadBloc
 
     _currentJob = event.data;
     emit(FileDownloadInProgressState(data: event.data));
+
+    // Android 9 이하는 공용 저장소에 쓰려면 WRITE 권한이 필요하다 (native가 10+에서는 즉시 허용으로 응답).
+    if (Platform.isAndroid && !await _hasStoragePermission()) {
+      _currentJob = null;
+      emit(FileDownloadErrorState(data: event.data, error: cancelPermissionResult));
+      emit(FileDownloadIdleState());
+      return;
+    }
 
     _activeSub = _useCase.invoke({event.data}).listen(
       (result) {

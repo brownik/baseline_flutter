@@ -57,6 +57,11 @@ class PermissionUtil: NSObject {
                 await requestNotificationPermission()
             }
         ),
+        // 파일 저장은 앱 Documents에 하므로 iOS는 권한이 필요 없다 (Android 9 이하 대응용 이름)
+        "storage": PermissionHandler(
+            checkStatus: { true },
+            requestPermission: { true }
+        ),
         "location": PermissionHandler(
             checkStatus: {
                 let status = CLLocationManager().authorizationStatus
