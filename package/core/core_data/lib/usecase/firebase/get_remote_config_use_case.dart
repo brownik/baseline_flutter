@@ -15,6 +15,6 @@ class GetRemoteConfigUseCase {
       key: 'getRemoteConfig',
       data: RemoteConfigData(key: key).toJson(),
     );
-    return await _repository.getToken(sendData);
+    return await _repository.getRemoteConfig(sendData);
   }
 }

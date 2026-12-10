@@ -18,7 +18,8 @@ class FirebaseCubit extends BaseCubit<FirebaseCubitState> {
     await _getTokenUseCase.invoke().then((state) {
       switch (state) {
         case Success(:final data):
-          token = TokenData.fromJson(data).token;
+          // native가 data 없이 성공을 보내면 fromJson에서 TypeError가 나므로 null 처리
+          token = data == null ? null : TokenData.fromJson(data).token;
           break;
         case Error(:final error):
           errorMessage = error;
@@ -28,6 +29,8 @@ class FirebaseCubit extends BaseCubit<FirebaseCubitState> {
       }
     });
 
+    // 주의: 에러 상태를 emit하지 않는 것이 현재 하위 프로젝트들의 동작이다.
+    // dobanjang, dongdong_e는 FirebaseErrorState listener가 있어 emit하면 에러 다이얼로그가 새로 뜨게 된다.
     if (errorMessage != null) {
       FirebaseErrorState(error: errorMessage);
     }

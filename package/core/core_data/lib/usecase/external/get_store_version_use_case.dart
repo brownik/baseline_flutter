@@ -28,9 +28,11 @@ class GetStoreVersionUseCase {
             final current = currentVersion.split('.');
             final store = storeVersion?.split('.');
             if (store != null) {
+              // 자리 수가 다르면(예: 1.2 / 1.2.1) 부족한 자리를 0으로 보고 비교한다.
+              int part(List<String> v, int i) => i < v.length ? int.parse(v[i]) : 0;
               for (int i = 0; i < 3; i++) {
-                final currentIndex = int.parse(current[i]);
-                final storeIndex = int.parse(store[i]);
+                final currentIndex = part(current, i);
+                final storeIndex = part(store, i);
                 if (currentIndex > storeIndex) {
                   break;
                 } else if (currentIndex < storeIndex) {

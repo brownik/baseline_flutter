@@ -36,7 +36,7 @@ class SignCubit extends BaseCubit<SignCubitState> {
     emit(SignInSuccessState());
   }
 
-  void trySignOut(SocialType socialType) async {
+  Future<void> trySignOut(SocialType socialType) async {
     emit(SignRequestState());
     final result = await _signOutUseCase.invoke(socialType).then((result) {
       if (result is Success) {
