@@ -16,7 +16,12 @@ enum ReceiveBridgeKey {
   openMap('openMap'), // 지도앱 열기
   putPreference('putPreference'), // Preference 저장
   openImageViewer('openImageViewer'), // 이미지 뷰어 열기
-  openExternalUrl('openExternalUrl'); // 외부 브라우저 열기
+  openExternalUrl('openExternalUrl'), // 외부 브라우저 열기
+  // Google Play Zero-Tap Sign-In 복원 (Android 전용, iOS는 reason: unsupported)
+  // 요청 data: {requestJson} (서버가 만든 WebAuthn 옵션), 응답: {responseJson, reason, message}
+  createRestoreCredential('createRestoreCredential'), // 로그인 직후 복원 키 생성
+  getRestoreCredential('getRestoreCredential'), // 새 기기 첫 실행 시 복원 키 응답 조회
+  clearRestoreCredential('clearRestoreCredential'); // 로그아웃 시 복원 키 삭제
 
   const ReceiveBridgeKey(this.key);
 

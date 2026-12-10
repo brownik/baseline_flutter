@@ -39,6 +39,7 @@ import 'package:core_data/usecase/common/permission/cubit/permission_cubit_state
 import 'package:core_data/usecase/common/preferences/cubit/preferences_cubit.dart';
 import 'package:core_data/usecase/common/preferences/cubit/preferences_cubit_state.dart';
 import 'package:core_data/usecase/firebase/cubit/firebase_cubit.dart';
+import 'package:core_data/usecase/identity/restore_credential_use_case.dart';
 import 'package:core_data/usecase/firebase/cubit/notification_tap/notification_tap_cubit.dart';
 import 'package:core_data/usecase/firebase/cubit/notification_tap/notification_tap_cubit_state.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit.dart';
@@ -57,6 +58,7 @@ import 'package:feature_web/ui/cubit/main_web/main_web_cubit_state.dart';
 import 'package:feature_web/ui/dialog/web/sub_web_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'receive_bridge_key.dart';
@@ -490,6 +492,16 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         final linkData = LinkData.fromJson(message.data);
         _openExternalLinkCubit.requireOpenExternalLink(linkData);
         break;
+      case ReceiveBridgeKey.createRestoreCredential:
+        return await GetIt.I<RestoreCredentialUseCase>().create(
+          message.data['requestJson'] as String,
+        );
+      case ReceiveBridgeKey.getRestoreCredential:
+        return await GetIt.I<RestoreCredentialUseCase>().get(
+          message.data['requestJson'] as String,
+        );
+      case ReceiveBridgeKey.clearRestoreCredential:
+        return await GetIt.I<RestoreCredentialUseCase>().clear();
       case null:
         BaseLog.debugLog('unknown bridge key: ${message.key}');
         break;
