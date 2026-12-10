@@ -14,6 +14,11 @@ class FirebaseChannel: BaseBasicMessageHandler {
         }
     }
 
+    /// 앱 실행 중 알림 탭을 Dart에 알린다. Dart는 getNotificationTap으로 데이터를 가져간다.
+    func notifyNotificationTap() {
+        sendMessage(message: "notificationTap")
+    }
+
     override func setHandler() {
         // base가 init에서 호출하지만, 본 채널은 자체 messageHandler를 사용하므로 no-op.
     }
@@ -32,6 +37,8 @@ class FirebaseChannel: BaseBasicMessageHandler {
             FirebaseUtil.shared.getToken(listener: listener)
         case "getRemoteConfig":
             handleGetRemoteConfig(decoded: data, listener: listener)
+        case "getNotificationTap":
+            listener.onSuccess(NotificationTapData(data: NotificationTapStore.shared.take()))
         default:
             listener.onError(Messages.commonError)
         }

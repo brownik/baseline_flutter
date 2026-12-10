@@ -20,4 +20,11 @@ class FirebaseRepositoryImpl implements FirebaseRepository {
   @override
   Future<ResultState> getRemoteConfig(ChannelSendData data) =>
       _datasource.getRemoteConfig(data);
+
+  @override
+  Future<ResultState> getNotificationTap(ChannelSendData data) =>
+      _datasource.getNotificationTap(data);
+
+  @override
+  Stream<void> get notificationTapSignals => _datasource.notificationTapSignals;
 }

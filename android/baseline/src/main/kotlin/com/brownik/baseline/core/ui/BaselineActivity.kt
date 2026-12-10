@@ -9,10 +9,10 @@ import com.brownik.baseline.core.channel.FileChannel
 import com.brownik.baseline.core.channel.FirebaseChannel
 import com.brownik.baseline.core.channel.NetworkChannel
 import com.brownik.baseline.core.channel.SocialChannel
-import com.brownik.baseline.core.service.BaselineMessagingService
 import com.brownik.baseline.core.ui.base.BaseActivity
 import com.brownik.baseline.core.util.FirebaseUtil
 import com.brownik.baseline.core.util.NetworkUtil
+import com.brownik.baseline.core.util.NotificationTapStore
 import com.brownik.baseline.core.util.PermissionUtil
 import com.brownik.baseline.core.util.PreferencesUtil
 import com.brownik.baseline.core.util.social.kakao.KakaoUtil
@@ -34,14 +34,18 @@ abstract class BaselineActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-
-        intent.extras?.let {
-            firebaseChannel.sendMessage(it.getString(BaselineMessagingService.NOTIFICATION_DATA))
+        // 앱 실행 중 알림 탭: 보관 후 Dart에 알림
+        if (NotificationTapStore.saveFrom(intent) && ::firebaseChannel.isInitialized) {
+            firebaseChannel.notifyNotificationTap()
         }
     }
 
     override fun initActivity(savedInstanceState: Bundle?) {
         super.initActivity(savedInstanceState)
+
+        // 알림 탭으로 앱이 실행된 경우(콜드 스타트): 보관만 하고 Dart가 웹 준비 후 가져간다.
+        // Activity 재생성(savedInstanceState != null)이면 같은 intent를 다시 처리하지 않는다.
+        if (savedInstanceState == null) NotificationTapStore.saveFrom(intent)
 
         PreferencesUtil.init(getSharedPreferences(packageName, MODE_PRIVATE))
         FirebaseUtil.init(this)

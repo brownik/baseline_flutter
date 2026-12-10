@@ -11,7 +11,9 @@ import com.brownik.baseline.core.model.BaseSerializable
 import com.brownik.baseline.core.model.common.channel.ChannelReceiveData
 import com.brownik.baseline.core.model.common.network.InsideNetworkData
 import com.brownik.baseline.core.model.common.network.ServerListData
+import com.brownik.baseline.core.model.firebase.NotificationTapData
 import com.brownik.baseline.core.model.firebase.RemoteConfigData
+import com.brownik.baseline.core.util.NotificationTapStore
 import com.brownik.baseline.core.util.FirebaseUtil
 import com.brownik.baseline.core.util.extension.decodeFromString
 import com.brownik.baseline.core.util.extension.deserialization
@@ -39,6 +41,7 @@ class FirebaseChannel(
             when (data.key) {
                 "getToken" -> FirebaseUtil.getToken(listener)
                 "getRemoteConfig" -> handleGetRemoteConfig(data, listener)
+                "getNotificationTap" -> listener.onSuccess(NotificationTapData(NotificationTapStore.take()))
                 else -> listener.onError()
             }
         } catch (e: Exception) {
@@ -58,6 +61,9 @@ class FirebaseChannel(
             else -> listener.onError()
         }
     }
+
+    /** 앱 실행 중 알림 탭을 Dart에 알린다. Dart는 getNotificationTap으로 데이터를 가져간다. */
+    fun notifyNotificationTap() = sendMessage("notificationTap")
 
     // protected sendReplyTo 접근을 위한 internal bridge.
     internal fun replyTo(

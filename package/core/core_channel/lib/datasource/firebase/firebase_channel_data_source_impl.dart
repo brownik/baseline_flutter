@@ -17,4 +17,11 @@ class FirebaseChannelDataSourceImpl implements FirebaseChannelDataSource {
   @override
   Future<ResultState> getRemoteConfig(ChannelSendData data) =>
       _service.getRemoteConfig(data);
+
+  @override
+  Future<ResultState> getNotificationTap(ChannelSendData data) =>
+      _service.getNotificationTap(data);
+
+  @override
+  Stream<void> get notificationTapSignals => _service.notificationTapSignals;
 }

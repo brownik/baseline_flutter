@@ -19,4 +19,19 @@ class FirebaseService {
 
   Future<ResultState> getRemoteConfig(ChannelSendData data) =>
       _basicMessageChannel.sendAndReceive(data);
+
+  Future<ResultState> getNotificationTap(ChannelSendData data) =>
+      _basicMessageChannel.sendAndReceive(data);
+
+  // native → Dart 신호. 알림을 탭하면 native가 'notificationTap'을 보낸다 (데이터는 getNotificationTap으로 가져감).
+  final StreamController<void> _notificationTapSignals =
+      StreamController<void>.broadcast();
+
+  Stream<void> get notificationTapSignals {
+    _basicMessageChannel.setMessageHandler((message) async {
+      if (message == 'notificationTap') _notificationTapSignals.add(null);
+      return '';
+    });
+    return _notificationTapSignals.stream;
+  }
 }

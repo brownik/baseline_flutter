@@ -7,6 +7,8 @@ import android.content.Intent
 import android.os.Bundle
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.brownik.baseline.core.model.baseJson
+import kotlinx.serialization.encodeToString
 import com.brownik.baseline.core.util.showNotification
 
 abstract class BaselineMessagingService : FirebaseMessagingService() {
@@ -30,11 +32,9 @@ abstract class BaselineMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
 
+        // 탭 시 Dart로 전달할 FCM data (NotificationTapStore가 읽는다)
         val bundle = Bundle().apply {
-            putParcelable(
-                NOTIFICATION_DATA,
-                message
-            )
+            putString(NOTIFICATION_DATA, baseJson.encodeToString(message.data))
         }
 
         val intent = Intent(applicationContext, launchActivity).apply {
@@ -42,11 +42,12 @@ abstract class BaselineMessagingService : FirebaseMessagingService() {
             putExtras(bundle)
         }
 
+        // 알림마다 다른 requestCode: 같으면 기존 PendingIntent(첫 알림의 extras)가 재사용된다
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
-            0,
+            (message.messageId ?: System.currentTimeMillis().toString()).hashCode(),
             intent,
-            PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
         message.notification?.let {

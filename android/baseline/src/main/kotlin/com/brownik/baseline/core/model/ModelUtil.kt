@@ -14,6 +14,7 @@ import com.brownik.baseline.core.model.common.preferences.PreferencesData
 import com.brownik.baseline.core.model.file.DownloadProgressData
 import com.brownik.baseline.core.model.file.RequestDownloadData
 import com.brownik.baseline.core.model.firebase.MessagingTokenData
+import com.brownik.baseline.core.model.firebase.NotificationTapData
 import com.brownik.baseline.core.model.firebase.RemoteConfigData
 import com.brownik.baseline.core.model.social.SignInData
 import com.brownik.baseline.core.model.social.SnsShareData
@@ -34,6 +35,7 @@ val baseModule = SerializersModule {
         subclass(DownloadProgressData::class)
         subclass(RequestDownloadData::class)
         subclass(MessagingTokenData::class)
+        subclass(NotificationTapData::class)
         subclass(RemoteConfigData::class)
         subclass(SmsShareData::class)
         subclass(SnsShareData::class)

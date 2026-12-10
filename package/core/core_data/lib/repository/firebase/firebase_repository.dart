@@ -5,4 +5,8 @@ abstract class FirebaseRepository {
   Future<ResultState> getToken(ChannelSendData data);
 
   Future<ResultState> getRemoteConfig(ChannelSendData data);
+
+  Future<ResultState> getNotificationTap(ChannelSendData data);
+
+  Stream<void> get notificationTapSignals;
 }

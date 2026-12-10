@@ -81,6 +81,10 @@ extension AppDelegate {
         if let filePath = userInfo["filePath"] as? String {
             FileUtil.shared.openFile(filePath: filePath)
         }
+        // 푸시 알림 탭: 보관 후 Dart에 알림 (콜드 스타트면 신호는 버려지고 Dart가 웹 준비 후 가져간다)
+        if NotificationTapStore.shared.save(userInfo: userInfo) {
+            firebaseChannel?.notifyNotificationTap()
+        }
         
         completionHandler()
     }
