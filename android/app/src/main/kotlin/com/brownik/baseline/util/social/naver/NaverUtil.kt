@@ -32,28 +32,29 @@ object NaverUtil {
         channelListener = listener
         val oauthLoginCallback = object : NidOAuthCallback {
             override fun onSuccess() {
-                val getUserProfile: NidProfileCallback<NidProfile> = object : NidProfileCallback<NidProfile> {
-                    override fun onSuccess(result: NidProfile) {
-                        val signInData = SignInData(
-                            type = "N",
-                            id = result.profile.id,
-                            accessToken = getAccessToken().toString(),
-                            name = result.profile.name,
-                            email = result.profile.email,
-                        )
-                        channelListener?.onSuccess(signInData)
-                    }
+                val getUserProfile: NidProfileCallback<NidProfile> =
+                    object : NidProfileCallback<NidProfile> {
+                        override fun onSuccess(result: NidProfile) {
+                            val signInData = SignInData(
+                                type = "N",
+                                id = result.profile.id,
+                                accessToken = getAccessToken().toString(),
+                                name = result.profile.name,
+                                email = result.profile.email,
+                            )
+                            channelListener?.onSuccess(signInData)
+                        }
 
-                    override fun onFailure(errorCode: String, errorDesc: String) {
-                        handleError(errorCode.toInt(), errorDesc)
+                        override fun onFailure(errorCode: String, errorDesc: String) {
+                            handleError(errorCode, errorDesc)
+                        }
                     }
-                }
                 NidOAuth.getUserProfile(getUserProfile)
 
             }
 
             override fun onFailure(errorCode: String, errorDesc: String) {
-                handleError(errorCode.toInt(), errorDesc)
+                handleError(errorCode, errorDesc)
             }
         }
 
@@ -67,21 +68,18 @@ object NaverUtil {
             }
 
             override fun onFailure(errorCode: String, errorDesc: String) {
-                handleError(errorCode.toInt(), errorDesc)
+                handleError(errorCode, errorDesc)
             }
         }
         NidOAuth.logout(callback)
     }
 
-    private fun handleError(code: Int, message: String) {
-        var messageId = when (code) {
-            -999 -> R.string.signInCancel
-            -2, 401 -> R.string.authError
-            -1 -> R.string.networkError
+    private fun handleError(code: String, message: String) {
+        val messageId = when (code) {
+            "user_cancel", "access_denied" -> R.string.signInCancel
+            "connection_error", "server_error", "temporarily_unavailable" -> R.string.networkError
+            "invalid_request", "unauthorized_client", "sdk_is_not_initialized" -> R.string.authError
             else -> R.string.signInFail
-        }
-        if (message.contains("cancel")) {
-            messageId = R.string.signInCancel
         }
 
         channelListener?.onError(messageId)

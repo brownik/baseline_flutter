@@ -62,25 +62,31 @@ class NaverUtil: NSObject {
         }
     }
     
-    private func handleError(_ error: Error?) {
-        var message: Messages!
-        if let error = error as? NSError {
-            switch error.code {
-            case -1:
-                message = Messages.commonError
-            case 1:
-                message = Messages.signInCancel
-            case 2:
-                message = Messages.authError
-            default:
-                message = Messages.signInFail
+    private func handleError(_ error: NidError) {
+        let message: Messages = switch error {
+        case .clientError(.canceledByUser):
+                .signInCancel
+        case .serverError(.authError("access_denied", _)),
+                .serverError(.authError("undefined", _)):
+                .signInCancel
+        case .serverError(.webAuthenticationInternalError(let internalError)):
+            if let nsError = internalError as? NSError, nsError.domain == "ASWebAuthenticationSessionErrorDomain", nsError.code == 1 {
+                .signInCancel
+            } else {
+                .networkError
             }
-            if error.localizedDescription.contains("cancel") {
-                message = Messages.signInCancel
-            }
-        } else {
-            message = Messages.signInFail
+        case .serverError(.networkError),
+                .serverError(.invalidURLResponse):
+                .networkError
+        case .clientError(.initalizeNotCalled),
+                .clientError(.missingClientConfiguration),
+                .clientError(.invalidClientConfigurationFormat),
+                .serverError(.invalidState):
+                .authError
+        default:
+                .signInFail
         }
+        
         channelListener?.onError(message)
     }
 }
