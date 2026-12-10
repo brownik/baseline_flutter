@@ -70,8 +70,8 @@ private fun getItemContent(data: KakaoShareTemplateItemContentData?) = ItemConte
     titleImageText = data?.titleImageText,
     titleImageCategory = data?.titleImageCategory,
     items = data?.itemList?.map { getItemInfo(it) },
-    sum = "Total",
-    sumOp = "15000원"
+    sum = data?.sum,
+    sumOp = data?.sumOp
 )
 
 private fun getItemInfo(data: KakaoShareTemplateItemInfoData) = ItemInfo(
