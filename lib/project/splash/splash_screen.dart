@@ -103,12 +103,9 @@ class _SplashScreenState extends BaseScreenState<SplashScreen> {
                 AppConfig.token = state.token;
                 _splashBloc.add(SplashCompleteInitialEvent());
               } else if (state is SplashErrorTokenState) {
-                showAlertDialog(
-                  dialog: CommonAlertDialog(
-                    content: errorToken,
-                    rightButtonAction: () => finishApp,
-                  ),
-                );
+                // 토큰은 푸시 등록에만 쓰이므로 실패해도 진행한다. 메인 화면에서 필요할 때 다시 요청한다.
+                AppConfig.token = '';
+                _splashBloc.add(SplashCompleteInitialEvent());
               } else if (state is SplashCompleteInitialState) {
                 screenGo(RouterData.mainWeb.path);
               }

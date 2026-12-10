@@ -89,6 +89,10 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   @override
   void initWebScreen() {
     setRotatable(false);
+    // splash에서 토큰을 받지 못했으면 메인 진입 후 백그라운드로 한 번 더 시도한다 (실패해도 알리지 않음)
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _firebaseCubit.ensureFcmToken(),
+    );
   }
 
   @override
@@ -255,10 +259,13 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
     BaseLog.debugLog('onMessageReceived: $message');
     switch (ReceiveBridgeKey.getKey(message.key)) {
       case ReceiveBridgeKey.appConfig:
+        // 페이지 로딩마다 오는 요청이라 토큰이 비어 있으면 조용히 재요청만 하고 다이얼로그는 띄우지 않는다.
         return AppConfigData(
           version: AppConfig.packageInfo.versionName,
           os: AppConfig.os,
-          token: AppConfig.token,
+          token: await _firebaseCubit.ensureFcmToken(
+            timeout: const Duration(seconds: 5),
+          ),
         ).toJson();
       case ReceiveBridgeKey.showExitMessage:
         CommonToast.makeToast(suggestBackPressed);
@@ -575,7 +582,11 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
       PermissionType.notification.name,
     ]);
     if (permissionData?.granted == true) {
-      AppConfig.token = (await _firebaseCubit.getFcmToken()) ?? '';
+      // 웹이 토큰을 직접 요청한 경우(getFcmToken, 로그인): 다시 받아오고 실패하면 알린다.
+      final token = await _firebaseCubit.ensureFcmToken(refresh: true);
+      if (token.isEmpty && context.mounted) {
+        showAlertDialog(dialog: CommonAlertDialog(content: errorToken));
+      }
     } else if (permissionData?.deniedList != null) {
       showPermissionDialog(context, permissionData!.deniedList!);
     }
