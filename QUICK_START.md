@@ -130,7 +130,7 @@ git log upstream/main --since="1 week ago"
 ## ⚠️ 주의사항
 
 1. **Firebase 설정**: 각 프로젝트마다 별도 Firebase 프로젝트 생성 필요
-2. **서명 키**: `android/app/build.gradle.kts`의 keystore 설정 확인
+2. **서명 키**: `android/key.properties.example`을 `android/key.properties`로 복사 후 값 입력 (git 제외)
 3. **패키지명**: 각 프로젝트마다 고유한 패키지명 사용
 4. **테스트**: 업데이트 후 반드시 테스트 실행
 

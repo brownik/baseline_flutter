@@ -32,6 +32,31 @@ flutter run
 ./sync_from_baseline.sh
 ```
 
+## 📋 개발 환경 요구사항 (2026-12 기준)
+
+| 항목 | 버전 | 비고 |
+|------|------|------|
+| Flutter | 3.50.x | Dart ^3.9.2 |
+| Android | AGP 9.3.1 / Gradle 9.5.0 / Kotlin 2.4.21 (내장 Kotlin) / NDK 28.2 | Flutter 3.50 최소 요건 AGP ≥ 9.1.1, Gradle ≥ 9.3.1 |
+| Android SDK | compileSdk / targetSdk 36, minSdk 28 | Google Play는 2026-08-31부터 API 36 필수 |
+| JDK | Flutter 기본 JDK(Android Studio JBR 21) | Java 17 타깃 (별도 JDK 17 불필요) |
+| iOS | 배포 타깃 15.6, UIScene 라이프사이클 | iOS 27 SDK 빌드 시 UIScene 필수 |
+| iOS 네이티브 SDK (SPM) | Firebase 12.x, Kakao 2.30+, Naver 5.2+ | Firebase 13은 Xcode 26.2 이상 필요 |
+
+## 🔑 프로젝트별 설정값
+
+baseline에는 프로젝트 고유값이 빈 값 또는 `FIXME`로 남아 있습니다. 새 프로젝트에서 아래를 채웁니다.
+
+| 파일 | 항목 |
+|------|------|
+| `android/key.properties` | release 서명 정보 (`key.properties.example` 복사, git 제외) |
+| `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` | Firebase 설정 |
+| `android/app/src/main/res/values/strings.xml` | app_name, kakao_app_key, scheme, 네이버 client_* |
+| `ios/Runner/Info.plist` | CFBundleDisplayName, KAKAO_APP_KEY, Nid*, CFBundleURLSchemes |
+| `ios/Runner/PrivacyInfo.xcprivacy` | 수집 데이터 항목 (App Store Connect 개인정보 라벨과 일치) |
+| `package/common/common_resource/lib/strings/urls.dart` | androidBundleId, iOSBundleId, appleStoreId |
+| `package/common/common_util/lib/app_config.dart` | contextPath, imageDownloadPath |
+
 ## 📚 문서
 
 - **[QUICK_START.md](./QUICK_START.md)** - 5분 빠른 시작 가이드
