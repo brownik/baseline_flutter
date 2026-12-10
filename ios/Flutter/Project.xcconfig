@@ -1,0 +1,26 @@
+// 프로젝트별 iOS 고유 값 (프로젝트 소유, baseline은 최초 템플릿만 제공하고 이후 갱신하지 않음)
+// Debug/Release/Profile.xcconfig가 include하고, Info.plist와 빌드 설정이 $(변수)로 참조한다.
+// 주의: xcconfig에서 '//'는 주석이므로 값에 URL을 넣지 않는다.
+
+PRODUCT_BUNDLE_IDENTIFIER = com.brownik.baseline
+DEVELOPMENT_TEAM = 4KSGZMKF93
+
+// 홈 화면 표시 이름, 번들 이름
+APP_DISPLAY_NAME = Base Line
+APP_BUNDLE_NAME = baseline
+
+// 앱 딥링크 scheme (Android project.properties의 scheme과 동일하게)
+APP_URL_SCHEME =
+
+// 카카오 네이티브 앱 키 (URL scheme kakao{키}로 자동 구성)
+KAKAO_APP_KEY =
+
+// 네이버 로그인
+NAVER_APP_NAME =
+NAVER_CLIENT_ID =
+NAVER_CLIENT_SECRET =
+NAVER_URL_SCHEME =
+
+// 선택: Google 로그인 REVERSED_CLIENT_ID, 그 밖에 필요한 URL scheme 1개
+GOOGLE_URL_SCHEME =
+EXTRA_URL_SCHEME =
