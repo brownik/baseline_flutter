@@ -24,3 +24,6 @@ NAVER_URL_SCHEME =
 // 선택: Google 로그인 REVERSED_CLIENT_ID, 그 밖에 필요한 URL scheme 1개
 GOOGLE_URL_SCHEME =
 EXTRA_URL_SCHEME =
+
+// http(ATS 예외)를 허용할 도메인. 공백으로 구분, 하위 도메인 포함 (예: dev.example.com nubiz.co.kr)
+ATS_EXCEPTION_DOMAINS =

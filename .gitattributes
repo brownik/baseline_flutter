@@ -6,3 +6,4 @@ android/project.properties merge=ours
 ios/Flutter/Project.xcconfig merge=ours
 ios/Runner/project/** merge=ours
 ios/Runner/Runner.entitlements merge=ours
+android/app/src/main/res/xml/network_security_config.xml merge=ours

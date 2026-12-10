@@ -275,6 +275,7 @@
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				1E9B4D042EB9A24C00EC510F /* Run Script */,
 				712772E003B946C9F3222F1F /* [CP] Embed Pods Frameworks */,
+				9AD1519A64943F8E3CA31926 /* ATS Exception Domains */,
 			);
 			buildRules = (
 			);
@@ -444,6 +445,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build\n";
+		};
+		9AD1519A64943F8E3CA31926 /* ATS Exception Domains */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "ATS Exception Domains";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Project.xcconfig의 ATS_EXCEPTION_DOMAINS(공백 구분)를 빌드된 Info.plist의 NSExceptionDomains에 추가한다.\n# Info.plist의 key 자리에는 빌드 설정 변수가 치환되지 않아 빌드 단계에서 넣는다.\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nfor DOMAIN in ${ATS_EXCEPTION_DOMAINS}; do\n  KEY=\":NSAppTransportSecurity:NSExceptionDomains:${DOMAIN}\"\n  /usr/libexec/PlistBuddy -c \"Delete ${KEY}\" \"${PLIST}\" >/dev/null 2>&1 || true\n  /usr/libexec/PlistBuddy -c \"Add ${KEY} dict\" \"${PLIST}\"\n  /usr/libexec/PlistBuddy -c \"Add ${KEY}:NSIncludesSubdomains bool true\" \"${PLIST}\"\n  /usr/libexec/PlistBuddy -c \"Add ${KEY}:NSExceptionAllowsInsecureHTTPLoads bool true\" \"${PLIST}\"\ndone\n";
 		};
 		EE1FC724DC69ECB2FFB618A3 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

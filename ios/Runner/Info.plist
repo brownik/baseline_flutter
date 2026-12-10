@@ -57,22 +57,11 @@
     </array>
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <true/>
+    <!-- 기본은 http 차단. http가 필요한 도메인은 Project.xcconfig의 ATS_EXCEPTION_DOMAINS에 적으면 빌드 시 아래에 추가된다 -->
     <key>NSAppTransportSecurity</key>
     <dict>
-        <key>NSAllowsArbitraryLoads</key>
-        <true/>
-        <key>NSAllowsArbitraryLoadsInWebContent</key>
-        <true/>
         <key>NSExceptionDomains</key>
-        <dict>
-            <key></key>
-            <dict>
-                <key>NSIncludesSubdomains</key>
-                <true/>
-                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-                <true/>
-            </dict>
-        </dict>
+        <dict/>
     </dict>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>블루투스를 사용하여 기기와 통신하기 위해 권한을 요청합니다.</string>
