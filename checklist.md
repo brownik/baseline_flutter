@@ -83,6 +83,7 @@ baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되
 - [ ] 네이티브 코드 패키지 고정 (namespace 고정, applicationId만 프로젝트별)
 - [ ] iOS 폴더 동기화 그룹 전환 (Swift 파일 추가가 pbxproj 변경을 유발하지 않도록)
 - [ ] 브리지 계층을 프로젝트 소유로 분리: bridge key enum, 웹용 data model, key별 handler (baseline은 기본 템플릿만, 생성 후 갱신 안 함)
+- [ ] splash를 프로젝트 소유로 분리 (baseline은 단계별 use case + 기본 템플릿)
 - [ ] baseline 기능은 baseline 모델로 제공, 프로젝트 handler가 웹 형식으로 변환 (adapter)
 - [ ] 확장 지점: 라우트, DI, 네이티브 채널을 프로젝트 쪽에서 등록
 - [ ] 마이그레이션 가이드와 sync 스크립트 갱신

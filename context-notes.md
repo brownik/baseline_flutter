@@ -97,3 +97,8 @@
 - 프로젝트 handler가 baseline 결과를 자기 웹 형식으로 변환한다 (adapter). 예: 로그인 결과 → dongdong_e는 `login` key + snsType/snsId.
 - baseline에는 브리지 파일의 기본 템플릿만 두고, 새 프로젝트 생성 시 복사 후에는 baseline이 갱신하지 않는다.
 - 현재 baseline의 브리지 코드(main_web_screen switch, bridge key enum, 웹용 모델)를 고치는 P1 수정은 "기본 템플릿"에 대한 수정으로 본다. 하위 프로젝트에 자동 전파되지 않는다.
+
+### splash도 프로젝트 소유 (2026-12-10, 사용자 결정)
+- splash 흐름은 프로젝트마다 다르다 (dobanjang 설정 이동/토큰 실패 진행, maeul-e Install Referrer, dongdong_e 자동 로그인, nudesk 서버 파싱).
+- baseline은 단계별 use case(패키지 정보, 서버 정보, 업데이트 확인, 권한, 토큰)를 제공하고, 단계 조합은 프로젝트 splash가 정한다. baseline splash는 기본 템플릿.
+- 제안(사용자 확인 대기): lib/ 전체(main, splash, router, di, 브리지 handler)를 프로젝트 소유 앱 껍데기로, package/와 네이티브 공통 코드를 baseline 소유로 나눈다.
