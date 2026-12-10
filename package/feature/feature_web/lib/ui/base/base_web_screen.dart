@@ -29,6 +29,9 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   InAppWebViewController? popupWebViewController;
 
   InAppWebView get _inAppWebView => InAppWebView(
+    initialSettings: _initialUserAgent == null
+        ? null
+        : (InAppWebViewSettings()..userAgent = _initialUserAgent),
     windowId: windowId,
     initialUrlRequest: initialUrlRequest,
     onWebViewCreated: (controller) => onWebViewCreated(controller),
@@ -60,7 +63,33 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     onCreateWindow: (_, action) => onCreateWindow(action),
   );
 
-  InAppWebView get inAppWebView => _inAppWebView;
+  /// 메인 웹 화면에 배치할 WebView. applyUserAgentBeforeFirstLoad면 UA 준비 전까지 빈 위젯.
+  Widget get inAppWebView => applyUserAgentBeforeFirstLoad && !_userAgentReady
+      ? const SizedBox.shrink()
+      : _inAppWebView;
+
+  /// true면 첫 요청부터 앱 UA(기본UA/version=…/os=…/suffix)를 보낸다. 기본 false(기존: 생성 후 setSettings로 적용).
+  /// 웹이 첫 페이지 요청의 UA로 앱을 식별하는 프로젝트에서 override한다.
+  bool get applyUserAgentBeforeFirstLoad => false;
+  String? _initialUserAgent;
+  bool _userAgentReady = false;
+
+  String _appUserAgent(String defaultUA) =>
+      '$defaultUA/'
+      'version=${AppConfig.packageInfo.versionName}/'
+      'os=${AppConfig.os}/'
+      '$suffix';
+
+  Future<void> _prepareInitialUserAgent() async {
+    try {
+      _initialUserAgent = _appUserAgent(
+        await InAppWebViewController.getDefaultUserAgent(),
+      );
+    } catch (e) {
+      BaseLog.debugLog('getDefaultUserAgent failed: $e'); // 실패 시 기존 방식(생성 후 적용)
+    }
+    if (mounted) setState(() => _userAgentReady = true);
+  }
 
   Map<String, String> headers = {};
 
@@ -69,6 +98,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   @override
   void initScreen() {
+    if (applyUserAgentBeforeFirstLoad) _prepareInitialUserAgent();
     if (widget.handler != null) {
       widget.handler!(this);
     }
@@ -258,11 +288,8 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     );
     controller.setSettings(
       settings: _inAppWebViewSettings
-        ..userAgent =
-            '$defaultUA/'
-            'version=${AppConfig.packageInfo.versionName}/'
-            'os=${AppConfig.os}/'
-            '$suffix',
+        // 이미 초기 UA를 넣었으면 같은 값을 유지한다 (navigator.userAgent에 앱 정보가 이미 붙어 있음)
+        ..userAgent = _initialUserAgent ?? _appUserAgent('$defaultUA'),
     );
     BaseLog.debugLog(
       'onWebViewCreated.userAgent: ${(await controller.getSettings())?.userAgent}',
