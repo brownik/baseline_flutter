@@ -1,0 +1,32 @@
+// 프로젝트가 baseline 앱 골격(main, router)에 기여하는 값을 정의하는 계약 (baseline 소유)
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+/// main.dart가 읽는 프로젝트 설정. 인스턴스는 lib/project/project_app.dart(프로젝트 소유)에 둔다.
+class ProjectApp {
+  const ProjectApp({this.fixTextScale = false, this.globalProviders});
+
+  /// true면 시스템 글자 크기 설정을 무시하고 1.0으로 고정한다.
+  final bool fixTextScale;
+
+  /// baseline 공통 전역 provider 외에 앱 전체에 추가로 제공할 provider.
+  final List<BlocProvider> Function()? globalProviders;
+}
+
+/// router_util.dart가 읽는 프로젝트 라우트. 인스턴스는 lib/project/project_routes.dart(프로젝트 소유)에 둔다.
+class ProjectRoutes {
+  const ProjectRoutes({
+    required this.splashBuilder,
+    this.mainWebProviders,
+    this.routes = const [],
+  });
+
+  /// 앱 시작 화면(splash). provider 구성까지 프로젝트가 정한다.
+  final GoRouterWidgetBuilder splashBuilder;
+
+  /// 메인 웹 화면에 baseline 공통 provider 외에 추가로 제공할 provider.
+  final List<BlocProvider> Function()? mainWebProviders;
+
+  /// 메인 웹 화면과 같은 shell 안에 추가할 프로젝트 화면 라우트.
+  final List<RouteBase> routes;
+}

@@ -1,8 +1,8 @@
+// 앱 라우트 골격 표준 (baseline 소유). splash, 메인 웹 추가 provider, 프로젝트 화면은 lib/project/project_routes.dart가 기여한다.
 import 'package:common_base/screen/base_screen.dart';
 import 'package:common_model/common/router/router_data.dart';
 import 'package:common_model/util/image_viewer/image_viewer_data.dart';
 import 'package:core_data/usecase/common/external_link/cubit/open_external_link_cubit.dart';
-import 'package:core_data/usecase/firebase/cubit/firebase_cubit.dart';
 import 'package:core_data/usecase/social/open_map/cubit/open_map_cubit.dart';
 import 'package:core_data/usecase/social/share/cubit/share_cubit.dart';
 import 'package:core_data/usecase/social/sign/cubit/sign_cubit.dart';
@@ -10,8 +10,7 @@ import 'package:core_data/usecase/util/file/bloc/download/file_download_bloc.dar
 import 'package:core_data/usecase/util/image/cubit/image_cubit.dart';
 import 'package:core_data/usecase/util/network/bloc/network_bloc.dart';
 import 'package:core_data/usecase/util/network/bloc/network_bloc_event.dart';
-import 'package:baseline/ui/splash/bloc/splash_bloc.dart';
-import 'package:baseline/ui/splash/splash_screen.dart';
+import 'package:baseline/project/project_routes.dart';
 import 'package:feature_image_viewer/cubit/image_viewer_cubit.dart';
 import 'package:feature_image_viewer/image_viewer_screen.dart';
 import 'package:feature_server/ui/view/server_view.dart';
@@ -31,14 +30,10 @@ class RouterUtil {
   static GoRouter router = GoRouter(
     navigatorKey: _rootKey,
     routes: [
+      // splash는 프로젝트 소유 (lib/project/project_routes.dart)
       GoRoute(
         path: RouterData.splash.path,
-        builder: (_, __) {
-          return MultiBlocProvider(
-            providers: [BlocProvider(create: (_) => GetIt.I<SplashBloc>())],
-            child: SplashScreen(),
-          );
-        },
+        builder: projectRoutes.splashBuilder,
       ),
       ShellRoute(
         navigatorKey: _containerKey,
@@ -82,8 +77,8 @@ class RouterUtil {
                   BlocProvider.value(value: GetIt.I<FileDownloadBloc>()),
                   BlocProvider(create: (_) => GetIt.I<OpenMapCubit>()),
                   BlocProvider.value(value: GetIt.I<ShareCubit>()),
-                  BlocProvider(create: (_) => GetIt.I<FirebaseCubit>()),
                   BlocProvider(create: (_) => GetIt.I<OpenExternalLinkCubit>()),
+                  ...?projectRoutes.mainWebProviders?.call(),
                 ],
                 child: MainWebScreen(key: _baseScreenKey),
               ),
@@ -101,7 +96,7 @@ class RouterUtil {
                     BlocProvider.value(value: GetIt.I<FileDownloadBloc>()),
                     BlocProvider(
                       create: (_) =>
-                      GetIt.I<ImageViewerCubit>()..setItemList(itemList),
+                          GetIt.I<ImageViewerCubit>()..setItemList(itemList),
                     ),
                   ],
                   child: ImageViewerScreen(),
@@ -111,6 +106,7 @@ class RouterUtil {
               );
             },
           ),
+          ...projectRoutes.routes,
         ],
       ),
     ],
