@@ -10,8 +10,12 @@ class ShareUseCase {
 
   ShareUseCase(this._repository);
 
-  Future<ResultState> invoke(Map<String, dynamic> data) async {
-    final sendData = ChannelSendData(key: 'shareSns', data: data);
+  // 네이티브(Android/iOS SnsShareData)는 {socialType, data} 형태로 디코드한다.
+  Future<ResultState> invoke(String socialType, Map<String, dynamic> data) async {
+    final sendData = ChannelSendData(
+      key: 'shareSns',
+      data: {'socialType': socialType, 'data': data},
+    );
     return _repository.share(sendData);
   }
 }

@@ -13,7 +13,7 @@ class ShareCubit extends BaseCubit<ShareCubitState> {
 
   Future<void> requireShare(String type, Map<String, dynamic> data) async {
     emit(TryShareState());
-    final result = await _shareUseCase.invoke(data);
+    final result = await _shareUseCase.invoke(type, data);
     if (result is Success) {
       emit(ShareSuccessState());
     } else if (result is Error) {
