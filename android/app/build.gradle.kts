@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.serialization")
@@ -6,6 +9,13 @@ plugins {
     id("com.google.firebase.crashlytics")
     id("dev.flutter.flutter-gradle-plugin")
     id("dagger.hilt.android.plugin")
+}
+
+// 릴리즈 서명 정보는 android/key.properties(git 제외)에서 읽는다. 형식은 key.properties.example 참고.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
@@ -60,10 +70,10 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("keystore/Nubiz.keystore")
-            storePassword = "***REMOVED***"
-            keyAlias = "nubiz2"
-            keyPassword = "***REMOVED***"
+            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
+            storePassword = keystoreProperties["storePassword"] as String?
+            keyAlias = keystoreProperties["keyAlias"] as String?
+            keyPassword = keystoreProperties["keyPassword"] as String?
         }
     }
 

@@ -1,0 +1,6 @@
+# 릴리즈 서명 정보 예시. android/key.properties로 복사 후 값을 채운다 (key.properties는 git 제외).
+# storeFile은 android/app 기준 상대 경로.
+storeFile=keystore/your.keystore
+storePassword=
+keyAlias=
+keyPassword=
