@@ -48,3 +48,7 @@ app.*.map.json
 *.g.dart
 *.config.dart
 **/injection/di.module.dart
+
+# Firebase 설정 파일: 프로젝트별로 Firebase 콘솔에서 받아 넣는다 (공개 저장소라 baseline은 포함하지 않음)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist

@@ -50,7 +50,7 @@ baseline에는 프로젝트 고유값이 빈 값 또는 `FIXME`로 남아 있습
 | 파일 | 항목 |
 |------|------|
 | `android/key.properties` | release 서명 정보 (`key.properties.example` 복사, git 제외) |
-| `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` | Firebase 설정 |
+| `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` | Firebase 설정. **baseline 저장소에는 포함하지 않는다(.gitignore).** Firebase 콘솔에서 받아 넣어야 빌드된다. 프로젝트 저장소에서 추적하려면 `git add -f` |
 | `android/app/src/main/res/values/strings.xml` | app_name, kakao_app_key, scheme, 네이버 client_* |
 | `ios/Runner/Info.plist` | CFBundleDisplayName, KAKAO_APP_KEY, Nid*, CFBundleURLSchemes |
 | `ios/Runner/PrivacyInfo.xcprivacy` | 수집 데이터 항목 (App Store Connect 개인정보 라벨과 일치) |
