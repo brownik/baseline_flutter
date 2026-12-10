@@ -12,7 +12,7 @@ class SignOutUseCase {
   SignOutUseCase(this._repository);
 
   Future<ResultState> invoke(SocialType type) async {
-    final sendData = ChannelSendData(key: 'signOut', data: {'type': type.name});
+    final sendData = ChannelSendData(key: 'signOut', data: {'type': type.code});
     return _repository.signOut(sendData);
   }
 }

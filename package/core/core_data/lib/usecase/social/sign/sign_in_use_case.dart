@@ -14,7 +14,7 @@ class SignInUseCase {
   SignInUseCase(this._repository);
 
   Future<ResultState<SignInData>> invoke(SocialType type) async {
-    final sendData = ChannelSendData(key: 'signIn', data: {'type': type.name});
+    final sendData = ChannelSendData(key: 'signIn', data: {'type': type.code});
     return _repository.signIn(sendData).then((result) {
       if (result is Success) {
         final resultData = SignInData.fromJson(result.data);
