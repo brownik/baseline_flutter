@@ -55,3 +55,41 @@ Android/iOS 스토어 정책과 Flutter 3.50 기준에 맞춰 baseline의 빌드
 - [ ] origin/main 대비 로컬 master 정리 후 push (아래 컨텍스트 노트 참고)
 - [ ] docs/ 4개 문서 처리 결정 (실제 코드와 불일치하는 자동 생성 문서)
 - [ ] 하위 프로젝트(nudesk, dongdong_e, suwoncare, treemap-flutter, cheonan-ae, depth_api) 최신화
+
+---
+
+# 2차: 하위 프로젝트 동기화 구조 개편 (2026-12-10~)
+
+## 계획
+baseline 업데이트를 하위 프로젝트가 `git pull upstream`으로 받되, 프로젝트 고유 기능·키·웹 계약은 유지되도록 baseline을 개편한다.
+결정 사항: git upstream merge 방식, 웹 계약은 프로젝트별 설정으로 유지, baseline 먼저 → dobanjang → donggucollect 순서.
+
+## A. 정책 전수 검토
+- [ ] Android: targetSdk 36 동작 변경(edge-to-edge 강제, predictive back, 대화면 방향/크기 제한 무시), 권한 정책(사진·동영상, foreground service), 16KB
+- [ ] Google Play: Zero-Tap Sign-In 복원(2027-04 필수), 메모리·DEX 최적화(2027-02-15), Core Vitals
+- [ ] iOS/App Store: UIScene(완료), Privacy Manifest(완료), SDK 최소 요건, 계정 삭제, Sign in with Apple, ATS
+- [ ] 결과를 context-notes에 정리하고 baseline 반영 항목 확정
+
+## B. baseline 소스 전수 점검
+- [ ] Dart common/core, feature/lib, Kotlin, Swift 영역별 리뷰
+- [ ] Dart↔네이티브↔웹 인터페이스(채널 키, 모델 필드, 브리지 키) 일관성 검증
+- [ ] 확인된 버그 4건 수정 (SocialType name/code, AnyCodable, NaverUtil toInt, splash.png)
+- [ ] 리뷰 결과 수정 (논리 단위 커밋)
+
+## C. 동기화 구조 개편
+- [ ] 프로젝트 고유 값 분리: Android project.properties, iOS Project.xcconfig, Dart project_config (baseline은 템플릿만)
+- [ ] 네이티브 코드 패키지 고정 (namespace 고정, applicationId만 프로젝트별)
+- [ ] iOS 폴더 동기화 그룹 전환 (Swift 파일 추가가 pbxproj 변경을 유발하지 않도록)
+- [ ] 확장 지점: 브리지 핸들러, 라우트, DI, 네이티브 채널을 프로젝트 쪽에서 등록
+- [ ] 웹 계약 설정화: 브리지 키 이름, 소셜 타입 코드, postMessage 형식, 서버 응답 스키마
+- [ ] 마이그레이션 가이드와 sync 스크립트 갱신
+
+## D. Zero-Tap Sign-In 복원 기반
+- [ ] 네이티브: Credential Manager(create/get/clear), BackupAgent.onRestoreFinished, 첫 실행 fallback
+- [ ] 브리지: 웹이 creation/retrieval options를 넘기고 결과를 받는 계약
+- [ ] WebView 세션 쿠키 주입 경로
+- [ ] 서버(WebAuthn) 요구사항 문서 (프로젝트별 서버 작업 필요)
+
+## E. 하위 프로젝트 적용
+- [ ] dobanjang (다른 세션 작업 여부 확인 후)
+- [ ] donggucollect (Groovy → KTS 포함)
