@@ -47,6 +47,8 @@ class NetworkUtil: NSObject {
         
         for ptr in sequence(first: firstAddr, next: { $0.pointee.ifa_next }) {
             let interface = ptr.pointee
+            // 주소가 없는 인터페이스는 ifa_addr가 nil이라 접근 시 크래시
+            guard interface.ifa_addr != nil else { continue }
             
             let addrFamily = interface.ifa_addr.pointee.sa_family
             if addrFamily == UInt8(AF_INET) {

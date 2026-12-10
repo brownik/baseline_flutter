@@ -96,8 +96,8 @@ private func getItemInfo(data: KakaoShareTemplateItemInfoData) -> ItemInfo {
 
 private func getSocial(data: KakaoShareTemplateSocialData?) -> Social? {
     return Social(
-        likeCount: data?.commentCount,
-        commentCount: data?.likeCount,
+        likeCount: data?.likeCount,
+        commentCount: data?.commentCount,
         sharedCount: data?.sharedCount
     )
 }

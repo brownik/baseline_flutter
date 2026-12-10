@@ -26,7 +26,9 @@ class DownloadUtil: NSObject {
 
         let task = URLSession.shared.downloadTask(with: url) { [weak self] location, response, error in
             guard let self = self else { return }
-            guard let location = location, error == nil else {
+            // HTTP 404/500 등 에러 페이지가 파일로 저장되고 완료 알림이 뜨던 문제: 2xx가 아니면 실패로 처리
+            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 200
+            guard let location = location, error == nil, (200..<300).contains(statusCode) else {
                 showNotification(
                     title: Messages.downloadFail.value,
                     body: fileName,
@@ -38,7 +40,9 @@ class DownloadUtil: NSObject {
 
             let fileManager = FileManager.default
             let downloadsDirectory = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first!
-            let initialURL = downloadsDirectory.appendingPathComponent(fileName)
+            // 웹이 보낸 파일명에 경로(../ 등)가 섞여도 Documents 밖으로 쓰지 않도록 마지막 경로 요소만 사용
+            let safeFileName = (fileName as NSString).lastPathComponent
+            let initialURL = downloadsDirectory.appendingPathComponent(safeFileName)
             let destinationURL = self.getAvailableFileName(for: initialURL)
 
             do {
