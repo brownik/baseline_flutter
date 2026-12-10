@@ -41,6 +41,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     onLoadResourceWithCustomScheme: (_, request) =>
         onLoadResourceWithCustomScheme(request),
     shouldOverrideUrlLoading: (_, action) => shouldOverrideUrlLoading(action),
+    onReceivedError: (_, request, error) => onReceivedError(request, error),
     onReceivedHttpError: (_, request, response) =>
         onReceivedHttpError(request, response),
     onReceivedHttpAuthRequest: (_, challenge) =>
@@ -267,6 +268,13 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   Future<dynamic> addJavaScriptHandlerCallback(dynamic data) async {
     BaseLog.debugLog('addJavaScriptHandlerCallback: $data');
+  }
+
+  // 네트워크 오류 등 페이지 로드 실패 (프로젝트에서 override해 오류 화면 처리 가능)
+  void onReceivedError(WebResourceRequest request, WebResourceError error) {
+    BaseLog.debugLog(
+      'onReceivedError: request: ${request.url}, error: ${error.description}',
+    );
   }
 
   void onLoadStart(WebUri? uri) {
