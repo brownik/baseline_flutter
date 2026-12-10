@@ -73,32 +73,16 @@ object PermissionUtil {
         permissionResultListener = listener
         val permissions = getPermissions(permissionNames)
         val deniedList = checkPermissions(activity, permissions)
-        val requestBefore = checkRequestBefore(permissionNames)
-        when {
-            deniedList.isEmpty() -> {
-                listener.onPermissionGranted()
-            }
-
-            requestBefore.isEmpty() -> {
-                permissionNames.forEach {
-                    PreferencesUtil.put(it, true)
-                }
-                ActivityCompat.requestPermissions(
-                    activity,
-                    deniedList,
-                    REQUEST_PERMISSION_RESULT_CODE
-                )
-            }
-
-            else -> {
-                val deniedNames = mutableSetOf<String>()
-                deniedList.forEach {
-                    findPermissionName(it)?.let { name ->
-                        deniedNames.add(name)
-                    }
-                }
-                listener.onPermissionDenied(deniedNames.toList())
-            }
+        // 다시 물어볼지는 OS가 판단한다: 처음/두 번째 요청은 시스템 다이얼로그,
+        // 영구 거부("다시 묻지 않음")는 다이얼로그 없이 즉시 거부로 결과가 온다.
+        if (deniedList.isEmpty()) {
+            listener.onPermissionGranted()
+        } else {
+            ActivityCompat.requestPermissions(
+                activity,
+                deniedList,
+                REQUEST_PERMISSION_RESULT_CODE
+            )
         }
     }
 
@@ -118,16 +102,6 @@ object PermissionUtil {
             }
         }
         return deniedList.toTypedArray()
-    }
-
-    private fun checkRequestBefore(permissionNames: Array<String>): List<String> {
-        val requestBefore = mutableListOf<String>()
-        permissionNames.forEach { name ->
-            if (PreferencesUtil.get(name, false)) {
-                requestBefore.add(name)
-            }
-        }
-        return requestBefore
     }
 
     private fun getPermissions(permissionNames: Array<String>): Array<String> {

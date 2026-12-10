@@ -76,11 +76,12 @@ class PermissionUtil: NSObject {
         
         Task {
             let deniedList = checkPermissions(permissionNames)
-            let requestBefore = checkRequestBefore(permissionNames)
             
+            // 다시 물어볼지는 OS가 판단한다: 각 요청 함수는 .notDetermined일 때만 시스템 팝업을 띄우고
+            // 이미 결정된 권한은 현재 상태를 바로 돌려준다.
             if deniedList.isEmpty {
                 listener.onPermissionGranted()
-            } else if requestBefore.isEmpty {
+            } else {
                 await requestPermissions(deniedList) { list in
                     if list.isEmpty {
                         listener.onPermissionGranted()
@@ -88,8 +89,6 @@ class PermissionUtil: NSObject {
                         listener.onPermissionDenied(list)
                     }
                 }
-            } else {
-                listener.onPermissionDenied(deniedList)
             }
         }
     }
@@ -97,7 +96,6 @@ class PermissionUtil: NSObject {
     func requestPermissions(_ permissions: [String], completion: @escaping ([String]) -> Void) async {
         var deniedList: [String] = []
         for name in permissions {
-            _ = PreferencesUtil.shared.put(name, value: true)
             if let checker = permissionMap[name] {
                 if await !checker.requestPermission() {
                     deniedList.append(name)
@@ -130,17 +128,6 @@ class PermissionUtil: NSObject {
         return deniedList
     }
     
-    func checkRequestBefore(_ permissionNames: [String]) -> [String] {
-        var requestBefore: [String] = []
-        
-        for name in permissionNames {
-            if PreferencesUtil.shared.get(name, defaultValue: false) {
-                requestBefore.append(name)
-            }
-        }
-        
-        return requestBefore
-    }
     
     private static func requestCameraPermission() async -> Bool {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
