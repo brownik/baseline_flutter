@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:common_model/common/package/package_info_data.dart';
 import 'package:common_model/common/user/user_info_data.dart';
+import 'package:common_resource/project/project_values.dart' as project;
 
 class AppConfig {
   static late PackageInfoData packageInfo;
@@ -20,20 +21,15 @@ class AppConfig {
 
   static UserInfoData? userInfo;
 
-  // // FIXME 서버 확인
-  static Map<String, String> serverList = {
-    'baseServer': '',
-    'devServer': '',
-  };
+  // 서버 목록 기본값은 project_values.dart(프로젝트 소유). Remote Config로 덮어쓸 수 있다.
+  static Map<String, String> serverList = Map.of(project.defaultServerList);
 
   static String currentServerName = 'baseServer';
 
   static String get mainUrl =>
       (serverList[currentServerName] ?? serverList['baseServer'] ?? '') + contextPath;
 
-  // FIXME: 프로젝트별로 채워야 할 경로. baseline에서는 빈 문자열.
-  static String get imageDownloadPath => '$mainUrl';
+  static String get imageDownloadPath => '$mainUrl${project.imageDownloadSubPath}';
 
-  // FIXME: 프로젝트별 context path. baseline에서는 빈 문자열.
-  static String get contextPath => '';
+  static String get contextPath => project.contextPath;
 }
