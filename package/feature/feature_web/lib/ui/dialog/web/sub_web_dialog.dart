@@ -20,6 +20,9 @@ class SubWebDialog<T> extends BaseDialog {
 
   late final InAppWebViewController? _controller;
 
+  // 결과 페이지를 읽는 중이면 true. 이때 온 window.close()는 무시하고 결과 처리 쪽에서 닫는다.
+  final _readingResult = ValueNotifier<bool>(false);
+
   @override
   Widget childWidget(BuildContext context) {
     return Column(
@@ -48,6 +51,7 @@ class SubWebDialog<T> extends BaseDialog {
               BaseLog.debugLog('onLoadStop: $uri');
               if (uri != null) {
                 if (uri.path.contains('/api/nice/checkPlusSuccess')) {
+                  _readingResult.value = true;
                   final html = await _controller?.getHtml();
                   if (html != null) {
                     final regex = RegExp(
@@ -75,9 +79,16 @@ class SubWebDialog<T> extends BaseDialog {
                       }
                       Navigator.of(context).pop(data);
                     }
+                  } else {
+                    _readingResult.value = false;
                   }
                 }
               }
+            },
+            // 팝업 페이지의 window.close(): 결과 없이 닫는다 (메인 화면은 결과가 null이면 웹으로 보내지 않음)
+            onCloseWindow: (_) {
+              if (_readingResult.value || !context.mounted) return;
+              Navigator.of(context).pop();
             },
             shouldOverrideUrlLoading: (_, action) async {
               BaseLog.debugLog('shouldOverrideUrlLoading: ${action.request}');
