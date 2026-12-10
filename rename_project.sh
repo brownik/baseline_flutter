@@ -72,6 +72,7 @@ echo "  ✓ android/app/build.gradle.kts"
 sed -i '' "s/namespace = \"$OLD_PACKAGE_NAME\"/namespace = \"$NEW_PACKAGE_NAME\"/g" android/app/build.gradle.kts
 sed -i '' "s/applicationId = \"$OLD_PACKAGE_NAME\"/applicationId = \"$NEW_PACKAGE_NAME\"/g" android/app/build.gradle.kts
 sed -i '' "s/\"BaseLine\"/\"${NEW_PROJECT_NAME}\"/g" android/app/build.gradle.kts
+sed -i '' "s/^APP_NAME=BaseLine$/APP_NAME=${NEW_PROJECT_NAME}/" android/gradle.properties
 
 # 3. iOS Bundle Identifier
 echo "  ✓ ios/Runner.xcodeproj/project.pbxproj"
@@ -88,7 +89,7 @@ if [ -d "android/app/src/main/kotlin/$OLD_PACKAGE_PATH" ]; then
     cp -r android/app/src/main/kotlin/$OLD_PACKAGE_PATH/* "android/app/src/main/kotlin/$NEW_PACKAGE_PATH/"
     
     # Kotlin 파일 내용 변경
-    find "android/app/src/main/kotlin/$NEW_PACKAGE_PATH" -name "*.kt" -type f -exec sed -i '' "s/package $OLD_PACKAGE_NAME/package $NEW_PACKAGE_NAME/g" {} \;
+    find "android/app/src/main/kotlin/$NEW_PACKAGE_PATH" -name "*.kt" -type f -exec sed -i '' "s/$OLD_PACKAGE_NAME/$NEW_PACKAGE_NAME/g" {} \;
     
     # 기존 디렉토리 삭제
     rm -rf android/app/src/main/kotlin/com/brownik
@@ -121,8 +122,15 @@ echo "   - ios/Runner/GoogleService-Info.plist"
 echo "   위 파일들을 새 프로젝트용으로 교체해주세요."
 echo ""
 echo "2. Android 서명 키 (Release 빌드용):"
-echo "   - android/app/build.gradle.kts의 signingConfigs 수정"
-echo "   - 새 keystore 파일 생성 또는 기존 파일 경로 수정"
+echo "   - android/key.properties.example을 android/key.properties로 복사 후 값 입력 (git 제외 파일)"
+echo "   - keystore 파일은 android/app/keystore/에 둔다 (git 제외)"
+echo ""
+echo "2-1. 프로젝트별로 채워야 하는 값 (baseline에는 빈 값/FIXME로 남아 있음):"
+echo "   - package/common/common_resource/lib/strings/urls.dart (androidBundleId, iOSBundleId, appleStoreId)"
+echo "   - package/common/common_util/lib/app_config.dart (contextPath, imageDownloadPath)"
+echo "   - android/app/src/main/res/values/strings.xml (app_name, kakao_app_key, scheme, 네이버 client_*)"
+echo "   - ios/Runner/Info.plist (CFBundleDisplayName, KAKAO_APP_KEY, Nid*, CFBundleURLSchemes)"
+echo "   - ios/Runner/PrivacyInfo.xcprivacy (App Store Connect 개인정보 라벨과 일치하도록)"
 echo ""
 echo "3. 의존성 재설치:"
 echo "   cd $(pwd)"

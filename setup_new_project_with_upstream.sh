@@ -87,6 +87,7 @@ sed -i '' "s/rootProject.name = \"$OLD_PROJECT_NAME\"/rootProject.name = \"$NEW_
 sed -i '' "s/namespace = \"$OLD_PACKAGE_NAME\"/namespace = \"$NEW_PACKAGE_NAME\"/g" android/app/build.gradle.kts
 sed -i '' "s/applicationId = \"$OLD_PACKAGE_NAME\"/applicationId = \"$NEW_PACKAGE_NAME\"/g" android/app/build.gradle.kts
 sed -i '' "s/\"BaseLine\"/\"${NEW_PROJECT_NAME}\"/g" android/app/build.gradle.kts
+sed -i '' "s/^APP_NAME=BaseLine$/APP_NAME=${NEW_PROJECT_NAME}/" android/gradle.properties
 
 # iOS
 sed -i '' "s/$OLD_PACKAGE_NAME/$NEW_PACKAGE_NAME/g" ios/Runner.xcodeproj/project.pbxproj
@@ -95,7 +96,7 @@ sed -i '' "s/$OLD_PACKAGE_NAME/$NEW_PACKAGE_NAME/g" ios/Runner.xcodeproj/project
 if [ -d "android/app/src/main/kotlin/$OLD_PACKAGE_PATH" ]; then
     mkdir -p "android/app/src/main/kotlin/$NEW_PACKAGE_PATH"
     cp -r android/app/src/main/kotlin/$OLD_PACKAGE_PATH/* "android/app/src/main/kotlin/$NEW_PACKAGE_PATH/"
-    find "android/app/src/main/kotlin/$NEW_PACKAGE_PATH" -name "*.kt" -type f -exec sed -i '' "s/package $OLD_PACKAGE_NAME/package $NEW_PACKAGE_NAME/g" {} \;
+    find "android/app/src/main/kotlin/$NEW_PACKAGE_PATH" -name "*.kt" -type f -exec sed -i '' "s/$OLD_PACKAGE_NAME/$NEW_PACKAGE_NAME/g" {} \;
     rm -rf android/app/src/main/kotlin/com/brownik
 fi
 
@@ -156,7 +157,14 @@ echo "  2. Firebase 설정 파일 교체 (필요한 경우)"
 echo "     - android/app/google-services.json"
 echo "     - ios/Runner/GoogleService-Info.plist"
 echo ""
-echo "  3. Android 서명 키 설정 (android/app/build.gradle.kts)"
+echo "  3. Android 서명 키 설정 (android/key.properties.example → android/key.properties)"
+echo ""
+echo "  3-1. 프로젝트별로 채워야 하는 값 (baseline에는 빈 값/FIXME로 남아 있음):"
+echo "     - package/common/common_resource/lib/strings/urls.dart (androidBundleId, iOSBundleId, appleStoreId)"
+echo "     - package/common/common_util/lib/app_config.dart (contextPath, imageDownloadPath)"
+echo "     - android/app/src/main/res/values/strings.xml (app_name, kakao_app_key, scheme, 네이버 client_*)"
+echo "     - ios/Runner/Info.plist (CFBundleDisplayName, KAKAO_APP_KEY, Nid*, CFBundleURLSchemes)"
+echo "     - ios/Runner/PrivacyInfo.xcprivacy (App Store Connect 개인정보 라벨과 일치하도록)"
 echo ""
 echo "  4. 의존성 재설치:"
 echo "     flutter clean && flutter pub get"
