@@ -56,14 +56,10 @@ class _SplashScreenState extends BaseScreenState<SplashScreen> {
         child: Container(
           height: 120,
           alignment: Alignment.topCenter,
-          child: BlocBuilder<SplashBloc, SplashBlocState>(
-            builder: (context, state) {
-              String message = '';
+          child: BlocConsumer<SplashBloc, SplashBlocState>(
+            listener: (context, state) {
               if (state is SplashInitialState) {
-                message = checkInitialApp;
                 _splashBloc.add(SplashGetPackageInfoEvent());
-              } else if (state is SplashGetPackageInfoState) {
-                message = getPackageInfo;
               } else if (state is SplashSuccessPackageInfoState) {
                 AppConfig.packageInfo = state.packageInfo;
                 _splashBloc.add(SplashGetServerInfoEvent());
@@ -74,26 +70,20 @@ class _SplashScreenState extends BaseScreenState<SplashScreen> {
                     rightButtonAction: () => finishApp,
                   ),
                 );
-              } else if (state is SplashGetServerInfoState) {
-                message = getServerInfo;
               } else if (state is SplashCompleteGetServerInfoState) {
                 AppConfig.currentServerName = state.serverName;
                 AppConfig.serverList = state.serverList;
                 _splashBloc.add(SplashCheckUpdateEvent());
-              } else if (state is SplashCheckUpdateState) {
-                message = checkUpdateInfo;
               } else if (state is SplashCheckedUpdateState) {
                 if (state.update) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    showAlertDialog(
-                      dialog: CommonAlertDialog(
-                        titleText: updateTitle,
-                        content: forceUpdateContent,
-                        rightButtonText: update,
-                        rightButtonAction: () => goStore(),
-                      ),
-                    );
-                  });
+                  showAlertDialog(
+                    dialog: CommonAlertDialog(
+                      titleText: updateTitle,
+                      content: forceUpdateContent,
+                      rightButtonText: update,
+                      rightButtonAction: () => goStore(),
+                    ),
+                  );
                 } else {
                   _splashBloc.add(
                     SplashCheckNotificationPermissionEvent(
@@ -101,29 +91,40 @@ class _SplashScreenState extends BaseScreenState<SplashScreen> {
                     ),
                   );
                 }
-              } else if (state is SplashCheckNotificationPermissionState) {
-                message = checkPermissionUse;
               } else if (state is SplashSuccessNotificationPermissionState) {
                 _splashBloc.add(SplashGetTokenEvent());
               } else if (state is SplashErrorNotificationPermissionState) {
                 _splashBloc.add(SplashGetTokenEvent());
-              } else if (state is SplashGetTokenState) {
-                message = checkToken;
               } else if (state is SplashSuccessTokenState) {
                 AppConfig.token = state.token;
                 _splashBloc.add(SplashCompleteInitialEvent());
               } else if (state is SplashErrorTokenState) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  showAlertDialog(
-                    dialog: CommonAlertDialog(
-                      content: errorToken,
-                      rightButtonAction: () => finishApp,
-                    ),
-                  );
-                });
+                showAlertDialog(
+                  dialog: CommonAlertDialog(
+                    content: errorToken,
+                    rightButtonAction: () => finishApp,
+                  ),
+                );
+              } else if (state is SplashCompleteInitialState) {
+                screenGo(RouterData.mainWeb.path);
+              }
+            },
+            builder: (context, state) {
+              String message = '';
+              if (state is SplashInitialState) {
+                message = checkInitialApp;
+              } else if (state is SplashGetPackageInfoState) {
+                message = getPackageInfo;
+              } else if (state is SplashGetServerInfoState) {
+                message = getServerInfo;
+              } else if (state is SplashCheckUpdateState) {
+                message = checkUpdateInfo;
+              } else if (state is SplashCheckNotificationPermissionState) {
+                message = checkPermissionUse;
+              } else if (state is SplashGetTokenState) {
+                message = checkToken;
               } else if (state is SplashCompleteInitialState) {
                 message = completeInitialApp;
-                screenGo(RouterData.mainWeb.path);
               }
               return CommonText(message, fontWeight: FontWeight.bold);
             },

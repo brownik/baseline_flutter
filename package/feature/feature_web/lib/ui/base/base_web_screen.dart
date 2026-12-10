@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:common_base/screen/base_screen.dart';
@@ -73,7 +74,8 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   @override
   void sendBridge({required dynamic data, bool isPostMessage = true}) {
-    _evaluateJavascript(data.toString(), isPostMessage);
+    final encoded = data is String ? data : jsonEncode(data);
+    _evaluateJavascript(encoded, isPostMessage);
   }
 
   @override
@@ -285,7 +287,8 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   Future<String?> get getHtml async => await _controller?.getHtml();
 
   void _evaluateJavascript(String data, bool isPostMessage) {
-    final javaScript = isPostMessage ? 'postMessage("$data")' : data;
+    // postMessage에 JSON 객체를 직접 주입. 웹에서 event.data로 object 수신.
+    final javaScript = isPostMessage ? 'postMessage($data)' : data;
     BaseLog.debugLog('_evaluateJavascript: $javaScript');
     _controller
         ?.evaluateJavascript(source: javaScript)

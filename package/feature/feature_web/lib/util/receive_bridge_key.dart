@@ -22,6 +22,10 @@ enum ReceiveBridgeKey {
 
   final String key;
 
-  static ReceiveBridgeKey getKey(String key) =>
-      ReceiveBridgeKey.values.firstWhere((e) => e.key == key);
+  static ReceiveBridgeKey? getKey(String key) {
+    for (final e in ReceiveBridgeKey.values) {
+      if (e.key == key) return e;
+    }
+    return null;
+  }
 }

@@ -16,7 +16,7 @@ void main() async {
   // 아래 BlocProvider.value(GetIt.I<...>()) 즉시 평가가 일어나 'not registered' 에러 발생.
   await configureDependencies();
   Bloc.observer = CustomBlocObserver();
-  _init();
+  await _init();
   runApp(
     MultiBlocProvider(
       // lazySingleton(AppLinkBloc, PreferencesCubit, PermissionCubit)은 .value 로 주입.
@@ -31,6 +31,6 @@ void main() async {
   );
 }
 
-void _init() async {
+Future<void> _init() async {
   AppLinkUtil.initialLink = await AppLinkUtil.getInitialLink;
 }

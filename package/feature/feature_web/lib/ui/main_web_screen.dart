@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:common_model/common/app_config/app_config_data.dart';
+
 import 'package:common_model/common/bridge/bridge_data.dart';
 import 'package:common_model/common/link/link_data.dart';
 import 'package:common_model/common/permission/permission_type.dart';
@@ -83,6 +84,8 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   late OpenMapCubit _openMapCubit;
   late OpenExternalLinkCubit _openExternalLinkCubit;
 
+  StreamSubscription<Uri>? _appLinkSub;
+
   @override
   void initWebScreen() {
     setRotatable(false);
@@ -106,7 +109,10 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   }
 
   @override
-  void disposeWebScreen() {}
+  void disposeWebScreen() {
+    _appLinkSub?.cancel();
+    _appLinkSub = null;
+  }
 
   @override
   Widget childWidget(BuildContext context) => MultiBlocListener(
@@ -241,8 +247,11 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   Future<dynamic> addJavaScriptHandlerCallback(dynamic data) async {
     super.addJavaScriptHandlerCallback(data);
     final jsonData = data.toString().safeJsonCast();
-    BridgeData message = BridgeData(key: '');
-    message = BridgeData.fromJson(jsonData!);
+    if (jsonData == null) {
+      BaseLog.debugLog('addJavaScriptHandlerCallback: invalid JSON: $data');
+      return null;
+    }
+    final BridgeData message = BridgeData.fromJson(jsonData);
     BaseLog.debugLog('onMessageReceived: $message');
     switch (ReceiveBridgeKey.getKey(message.key)) {
       case ReceiveBridgeKey.appConfig:
@@ -457,6 +466,9 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
         final linkData = LinkData.fromJson(message.data);
         _openExternalLinkCubit.requireOpenExternalLink(linkData);
         break;
+      case null:
+        BaseLog.debugLog('unknown bridge key: ${message.key}');
+        break;
     }
   }
 
@@ -482,11 +494,6 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   ) async {
     final path = action.request.url?.rawValue ?? '';
     BaseLog.debugLog('shouldOverrideUrlLoading: $path');
-
-    if (path.startsWith('https://naver.com/')) {
-      return NavigationActionPolicy.CANCEL;
-    }
-
     return NavigationActionPolicy.ALLOW;
   }
 
@@ -515,7 +522,7 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
   }
 
   void _observeBloc() {
-    _appLinkBloc.streamAppLink(
+    _appLinkSub = _appLinkBloc.streamAppLink(
       listen: (uri) {
         BaseLog.debugLog('streamAppLink.listen: $uri');
         _appLinkBloc.add(AppLinkListenEvent(uri: uri));
@@ -569,7 +576,7 @@ class _MainWebScreenState extends BaseWebScreenState<MainWebScreen> {
     ]);
     if (permissionData?.granted == true) {
       AppConfig.token = (await _firebaseCubit.getFcmToken()) ?? '';
-    } else {
+    } else if (permissionData?.deniedList != null) {
       showPermissionDialog(context, permissionData!.deniedList!);
     }
 

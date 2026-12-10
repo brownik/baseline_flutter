@@ -217,7 +217,7 @@ abstract class BaseScreenState<T extends BaseScreen> extends State<T>
 
   int checkFinishAppTime = 0;
 
-  void get restartApp => Restart.restartApp();
+  Future<void> get restartApp => Restart.restartApp();
 
   void checkFinishApp(Function(bool) callback) {
     final currentTime = DateTime.now().microsecondsSinceEpoch;

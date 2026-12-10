@@ -1,8 +1,5 @@
 abstract class WebScreenHandler {
-  void sendBridge({
-    required Map<String, dynamic> data,
-    bool isPostMessage = true,
-  }) {}
+  void sendBridge({required dynamic data, bool isPostMessage = true}) {}
 
   void onBackPressed() {}
 }

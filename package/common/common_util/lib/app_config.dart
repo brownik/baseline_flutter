@@ -31,8 +31,9 @@ class AppConfig {
   static String get mainUrl =>
       (serverList[currentServerName] ?? serverList['baseServer'] ?? '') + contextPath;
 
-  static String get imageDownloadPath =>
-      '$mainUrl/home/programs/communication/down?fileKey=';
+  // FIXME: 프로젝트별로 채워야 할 경로. baseline에서는 빈 문자열.
+  static String get imageDownloadPath => '$mainUrl';
 
-  static String get contextPath => 'townE/';
+  // FIXME: 프로젝트별 context path. baseline에서는 빈 문자열.
+  static String get contextPath => '';
 }

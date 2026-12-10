@@ -19,8 +19,8 @@ import 'package:core_data/usecase/firebase/get_remote_config_use_case.dart';
 import 'package:core_data/usecase/firebase/get_token_use_case.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:maeul_e/ui/splash/bloc/splash_bloc_event.dart';
-import 'package:maeul_e/ui/splash/bloc/splash_bloc_state.dart';
+import 'package:baseline/ui/splash/bloc/splash_bloc_event.dart';
+import 'package:baseline/ui/splash/bloc/splash_bloc_state.dart';
 
 @lazySingleton
 class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
@@ -116,19 +116,11 @@ class SplashBloc extends BaseBloc<SplashBlocEvent, SplashBlocState> {
     emit(await _checkUpdate());
   }
 
-  void _checkNotificationPermissionEvent(
+  Future<void> _checkNotificationPermissionEvent(
     SplashCheckNotificationPermissionEvent event,
     Emitter<SplashBlocState> emit,
   ) async {
     emit(SplashCheckNotificationPermissionState());
-    String check = 'n';
-    await _getPreferencesUseCase.invoke('checkNotification', 'n').then((
-      result,
-    ) {
-      if (result is Success) {
-        check = PreferencesData.fromJson(result.data!).value;
-      }
-    });
     final result = await _requestPermissionUseCase
         .invoke(event.types.map((type) => type.name).toList())
         .then(
