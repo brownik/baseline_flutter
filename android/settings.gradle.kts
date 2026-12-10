@@ -48,3 +48,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "baseline"
 include(":app")
+include(":baseline")

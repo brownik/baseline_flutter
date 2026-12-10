@@ -119,58 +119,13 @@ flutter {
 }
 
 dependencies {
-    implementation("androidx.browser:browser:1.9.0")
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("androidx.core:core-ktx:1.17.0")
+    // baseline 공통 네이티브 코드 (채널, 유틸, 모델, 공통 SDK 의존성)
+    implementation(project(":baseline"))
 
     // Hilt
     implementation("com.google.dagger:hilt-android:2.61")
     ksp("com.google.dagger:hilt-android-compiler:2.61")
 
-    // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.google.firebase:firebase-crashlytics")
-    implementation("com.google.firebase:firebase-config")
-    implementation("com.google.firebase:firebase-messaging")
-
-    // Legacy
-    implementation("androidx.legacy:legacy-support-core-utils:1.0.0")
-
-    // UI
-    implementation("androidx.constraintlayout:constraintlayout:2.2.1")
-    implementation("androidx.fragment:fragment-ktx:1.8.9")
-
-    // ViewModel
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
-    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.4")
-
-    // Security
-    implementation("androidx.security:security-crypto:1.1.0")
-
-    // Coroutine
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-
-    // Network
-    implementation("com.squareup.retrofit2:retrofit:3.0.0")
-    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
-    implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
-    implementation("com.squareup.okhttp3:logging-interceptor:5.3.2")
-
-    // Lottie
-    implementation("com.airbnb.android:lottie:6.7.1")
-
-    // Serialization
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
-
-    // Social
-    implementation("com.navercorp.nid:oauth:5.11.0")
-    implementation("com.kakao.sdk:v2-user:2.26.0")
-    implementation("com.kakao.sdk:v2-share:2.26.0")
-    implementation("com.kakao.sdk:v2-navi:2.26.0")
-
     // Desugaring
-    implementation("androidx.window:window:1.5.1")
-    implementation("androidx.window:window-java:1.5.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

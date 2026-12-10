@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 공통 코드가 참조하는 프로젝트 값의 기본값. 앱 모듈이 android/project.properties 값으로 resValue를 생성해 덮어쓴다. -->
+<resources>
+    <string name="native_app_key" translatable="false"></string>
+    <string name="kakao_app_key" translatable="false"></string>
+    <string name="client_id" translatable="false"></string>
+    <string name="client_secret" translatable="false"></string>
+    <string name="client_name" translatable="false"></string>
+</resources>
