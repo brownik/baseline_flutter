@@ -143,7 +143,8 @@ class CommonChannel(
     ) {
         val deniedList = mutableSetOf<String>()
         permissions.forEachIndexed { i, permission ->
-            if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
+            // 요청이 중단되면 grantResults가 비어 온다 (Activity 재생성 등). 이 경우 거부로 본다.
+            if (grantResults.getOrNull(i) != PackageManager.PERMISSION_GRANTED) {
                 PermissionUtil.findPermissionName(permission)?.let { name ->
                     deniedList.add(name)
                 }

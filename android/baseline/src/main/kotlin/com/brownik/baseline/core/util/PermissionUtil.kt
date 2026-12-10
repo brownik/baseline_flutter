@@ -40,8 +40,10 @@ object PermissionUtil {
 
             else -> arrayOf()
         },
+        // Android 12(API 31)+는 FINE만 단독 요청하면 시스템이 요청을 무시한다. COARSE와 함께 요청한다.
         "location" to arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
         ),
         "bluetooth" to when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
