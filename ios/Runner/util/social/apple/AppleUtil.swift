@@ -29,7 +29,8 @@ class AppleUtil: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationCon
             let sendData = SignInData(
                 type: "A",
                 id: credential.user,
-                accessToken: String(describing: credential.identityToken),
+                // 이전에는 String(describing:)으로 "Optional(1234 bytes)"가 전달돼 서버가 토큰을 검증할 수 없었다.
+                accessToken: credential.identityToken.flatMap { String(data: $0, encoding: .utf8) } ?? "",
                 name: credential.fullName?.givenName,
                 email: credential.email
             )
@@ -39,6 +40,9 @@ class AppleUtil: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationCon
             PreferencesUtil.shared.put("apple_name", value: credential.fullName?.givenName ?? "")
             
             self.channelListener?.onSuccess(sendData)
+        } else {
+            // Apple ID가 아닌 credential(저장된 암호 등)이면 응답이 없어 Dart가 timeout까지 대기하던 문제
+            self.channelListener?.onError(Messages.signInFail)
         }
     }
     
@@ -59,6 +63,6 @@ class AppleUtil: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationCon
             .connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
-            .first { $0.isKeyWindow }!
+            .first { $0.isKeyWindow } ?? ASPresentationAnchor()
     }
 }
