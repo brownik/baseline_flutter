@@ -1,12 +1,10 @@
 import UIKit
 import Flutter
-import NidThirdPartyLogin
-import KakaoSDKAuth
 import KakaoSDKCommon
 import restart_app
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
 
     var commonChannel: CommonChannel!
     var networkChannel: NetworkChannel!
@@ -19,24 +17,14 @@ import restart_app
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
 
-        GeneratedPluginRegistrant.register(with: self)
-
         // restart_app은 iOS에서 명시적으로 engine restart를 설정해야 동작.
         // 미설정 시 Restart.restartApp()이 IOS_ENGINE_RESTART_NOT_CONFIGURED로 silent fail.
-        // 재시작 후 새 FlutterEngine에 plugin/custom channel을 다시 등록해야 bridge가 살아남.
-        RestartAppPlugin.configureEngineRestart(
-            registerPlugins: { engine in
-                GeneratedPluginRegistrant.register(with: engine)
-            },
-            // viewControllerInstaller는 새 controller를 window에 부착하기 직전에 호출된다.
-            // 이 시점에 채널을 등록하면 main() 실행 전에 새 engine의 binaryMessenger에
-            // handler 부착이 완료되어 NetworkBloc 등이 첫 호출부터 정상 동작.
-            viewControllerInstaller: { [weak self] window, controller in
-                self?.registerCustomChannels(controller: controller)
-                window.rootViewController = controller
-                window.makeKeyAndVisible()
-            }
-        )
+        // 재시작으로 생성된 새 FlutterEngine에 plugin과 custom channel을 다시 등록해야 bridge가 살아남는다.
+        // registerPlugins는 새 engine이 window에 부착되기 전에 호출된다.
+        RestartAppPlugin.configureEngineRestart { [weak self] engine in
+            GeneratedPluginRegistrant.register(with: engine)
+            self?.registerCustomChannels(messenger: engine.binaryMessenger)
+        }
 
         // FIXME: 필요한 Util init
         FirebaseUtil.shared.`init`()
@@ -46,18 +34,22 @@ import restart_app
 
         configureNotification(application: application)
 
-        let controller = window?.rootViewController as! FlutterViewController
-        registerCustomChannels(controller: controller)
-
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
-    private func registerCustomChannels(controller: FlutterViewController) {
-        self.commonChannel = CommonChannel(controller: controller)
-        self.networkChannel = NetworkChannel(controller: controller)
-        self.firebaseChannel = FirebaseChannel(controller: controller)
-        self.socialChannel = SocialChannel(controller: controller)
-        self.fileChannel = FileChannel(controller: controller)
+    // UIScene 라이프사이클에서는 didFinishLaunching 시점에 rootViewController가 없으므로
+    // 최초 engine 생성 시점에 plugin과 custom channel을 등록한다.
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        registerCustomChannels(messenger: engineBridge.applicationRegistrar.messenger())
+    }
+
+    private func registerCustomChannels(messenger: FlutterBinaryMessenger) {
+        self.commonChannel = CommonChannel(messenger: messenger)
+        self.networkChannel = NetworkChannel(messenger: messenger)
+        self.firebaseChannel = FirebaseChannel(messenger: messenger)
+        self.socialChannel = SocialChannel(messenger: messenger)
+        self.fileChannel = FileChannel(messenger: messenger)
     }
 }
 
@@ -98,23 +90,5 @@ extension AppDelegate {
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
     ) {
         FirebaseUtil.shared.setApnsToken(token: deviceToken)
-    }
-}
-
-extension AppDelegate {
-    override func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey : Any] = [:]
-    ) -> Bool {
-        if (NidOAuth.shared.handleURL(url) == true) {
-            return true
-        }
-        
-        if (AuthApi.isKakaoTalkLoginUrl(url)) {
-            return AuthController.handleOpenUrl(url: url)
-        }
-        
-        return super.application(app, open: url, options: options)
     }
 }

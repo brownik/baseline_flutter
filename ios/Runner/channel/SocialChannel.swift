@@ -7,8 +7,8 @@ import KakaoSDKNavi
 
 class SocialChannel: BaseBasicMessageHandler {
 
-    init(controller: FlutterViewController) {
-        super.init(controller: controller, channelName: "SOCIAL_CHANNEL")
+    init(messenger: FlutterBinaryMessenger) {
+        super.init(messenger: messenger, channelName: "SOCIAL_CHANNEL")
         messageChannel?.setMessageHandler { [weak self] message, reply in
             self?.handleMessage(message: message, reply: reply)
         }

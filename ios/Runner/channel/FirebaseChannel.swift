@@ -5,8 +5,8 @@ import Foundation
 
 class FirebaseChannel: BaseBasicMessageHandler {
 
-    init(controller: FlutterViewController) {
-        super.init(controller: controller, channelName: "FIREBASE_CHANNEL")
+    init(messenger: FlutterBinaryMessenger) {
+        super.init(messenger: messenger, channelName: "FIREBASE_CHANNEL")
         // base의 setupMessageHandler는 self.reply 슬롯 방식이라 race 위험.
         // 같은 messageChannel에 새 handler를 등록해 덮어쓰기. 호출별 reply를 closure로 capture.
         messageChannel?.setMessageHandler { [weak self] message, reply in

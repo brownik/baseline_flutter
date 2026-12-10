@@ -4,13 +4,13 @@ import Foundation
 class BaseEventChannel {
     
     init(
-        controller: FlutterViewController,
+        messenger: FlutterBinaryMessenger,
         streamHandler: BaseStreamHandler,
         channelName: String
     ) {
         eventChannel = FlutterEventChannel(
             name: channelName,
-            binaryMessenger: controller.binaryMessenger
+            binaryMessenger: messenger
         )
         
         eventChannel?.setStreamHandler(streamHandler)

@@ -4,12 +4,12 @@ import Foundation
 class BaseBasicMessageHandler: ChannelListener {
     
     init(
-        controller: FlutterViewController,
+        messenger: FlutterBinaryMessenger,
         channelName: String
     ) {
         messageChannel = FlutterBasicMessageChannel(
             name: channelName,
-            binaryMessenger: controller.binaryMessenger,
+            binaryMessenger: messenger,
             codec: FlutterStringCodec.sharedInstance()
         )
         

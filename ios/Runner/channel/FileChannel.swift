@@ -3,8 +3,8 @@ import Foundation
 
 class FileChannel: BaseEventChannel {
     
-    init(controller: FlutterViewController) {
-        super.init(controller: controller, streamHandler: FileChannelStreamHandler(), channelName: "FILE_CHANNEL")
+    init(messenger: FlutterBinaryMessenger) {
+        super.init(messenger: messenger, streamHandler: FileChannelStreamHandler(), channelName: "FILE_CHANNEL")
     }
 }
 

@@ -8,8 +8,8 @@ class CommonChannel: BaseBasicMessageHandler, PermissionResultListener {
     // 권한 요청의 native 비동기 콜백 reply만 별도 보관.
     private var pendingPermissionReply: FlutterReply?
 
-    init(controller: FlutterViewController) {
-        super.init(controller: controller, channelName: "COMMON_CHANNEL")
+    init(messenger: FlutterBinaryMessenger) {
+        super.init(messenger: messenger, channelName: "COMMON_CHANNEL")
         // base의 self.reply 슬롯 방식을 우회. 호출별 reply를 closure로 capture.
         messageChannel?.setMessageHandler { [weak self] message, reply in
             self?.handleMessage(message: message, reply: reply)

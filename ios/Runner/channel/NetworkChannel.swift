@@ -11,9 +11,9 @@ class NetworkChannel: BaseBasicMessageHandler {
     private var eventChannel: FlutterEventChannel?
     private let streamHandler: NetworkChannelStreamHandler
 
-    init(controller: FlutterViewController) {
+    init(messenger: FlutterBinaryMessenger) {
         self.streamHandler = NetworkChannelStreamHandler()
-        super.init(controller: controller, channelName: "NETWORK_CHANNEL")
+        super.init(messenger: messenger, channelName: "NETWORK_CHANNEL")
 
         // BasicMessage 호출(unRegister)을 race-safe per-call reply capture로 처리.
         messageChannel?.setMessageHandler { [weak self] message, reply in
@@ -23,7 +23,7 @@ class NetworkChannel: BaseBasicMessageHandler {
         // EventChannel(register stream)은 분리된 channel name으로 등록.
         eventChannel = FlutterEventChannel(
             name: Self.streamChannelName,
-            binaryMessenger: controller.binaryMessenger
+            binaryMessenger: messenger
         )
         eventChannel?.setStreamHandler(streamHandler)
     }
