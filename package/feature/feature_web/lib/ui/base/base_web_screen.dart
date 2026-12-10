@@ -91,9 +91,9 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     //   ).toJson(),
     // );
 
-    // FIXME WebView Controller
+    // 메인 URL에서는 히스토리가 있어도 뒤로 가지 않고 종료 안내를 띄운다.
     if (await _controller!.canGoBack() &&
-        await _controller?.getUrl() != AppConfig.mainUrl) {
+        !_isMainUrl((await _controller?.getUrl())?.toString())) {
       _controller?.goBack();
     } else {
       checkFinishApp((result) {
@@ -105,6 +105,12 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   }
 
   void initWebScreen();
+
+  // 끝 슬래시 유무만 다른 URL은 같은 것으로 본다.
+  bool _isMainUrl(String? url) {
+    String normalize(String v) => v.endsWith('/') ? v.substring(0, v.length - 1) : v;
+    return url != null && normalize(url) == normalize(AppConfig.mainUrl);
+  }
 
   InAppWebViewSettings get _inAppWebViewSettings => InAppWebViewSettings(
     /*** Common ***/
