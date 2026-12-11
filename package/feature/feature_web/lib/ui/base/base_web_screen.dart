@@ -71,6 +71,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     },
     onConsoleMessage: (_, message) => onConsoleMessage(message),
     onCreateWindow: (_, action) => onCreateWindow(action),
+    onCloseWindow: (_) => onCloseWindow(),
   );
 
   /// 메인 웹 화면에 배치할 WebView. applyUserAgentBeforeFirstLoad면 UA 준비 전까지 빈 위젯.
@@ -413,6 +414,11 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
 
   void onUpdateVisitedHistory(WebUri? uri, bool? isReload) {
     BaseLog.debugLog('onUpdateVisitedHistory: ${uri?.path}');
+  }
+
+  /// 웹이 window.close()를 호출함. 새 창을 화면으로 띄우는 프로젝트는 override해 화면을 닫는다.
+  void onCloseWindow() {
+    BaseLog.debugLog('onCloseWindow');
   }
 
   void onConsoleMessage(ConsoleMessage message) {
