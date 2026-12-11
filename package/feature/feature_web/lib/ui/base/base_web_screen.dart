@@ -87,8 +87,8 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   /// 기본 true. 웹이 기본 UA를 기대하는 프로젝트(이관 전 UA를 바꾸지 않던 프로젝트)에서 override한다.
   bool get appendAppUserAgent => true;
 
-  /// true면 당겨서 새로고침을 켠다. 기본 false.
-  bool get enablePullToRefresh => false;
+  /// 당겨서 새로고침. 공통 기능이라 기본 true, 끄려면 프로젝트에서 false로 override한다.
+  bool get enablePullToRefresh => true;
   PullToRefreshController? _pullToRefreshController;
   String? _initialUserAgent;
   bool _userAgentReady = false;
