@@ -30,9 +30,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   InAppWebViewController? popupWebViewController;
 
   InAppWebView get _inAppWebView => InAppWebView(
-    initialSettings: !appendAppUserAgent
-        ? _inAppWebViewSettings
-        : _initialUserAgent == null
+    initialSettings: _initialUserAgent == null
         ? null
         : (InAppWebViewSettings()..userAgent = _initialUserAgent),
     pullToRefreshController: _pullToRefreshController,
@@ -84,7 +82,7 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   /// 웹이 첫 페이지 요청의 UA로 앱을 식별하는 프로젝트에서 override한다.
   bool get applyUserAgentBeforeFirstLoad => false;
 
-  /// false면 앱 정보를 UA에 붙이지 않고 WebView 기본 UA를 그대로 쓴다. 설정은 생성 시 initialSettings로 적용.
+  /// false면 앱 정보를 UA에 붙이지 않고 WebView 기본 UA를 그대로 쓴다 (다른 설정은 같게 적용).
   /// 기본 true. 웹이 기본 UA를 기대하는 프로젝트(이관 전 UA를 바꾸지 않던 프로젝트)에서 override한다.
   bool get appendAppUserAgent => true;
 
@@ -331,7 +329,11 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
       handlerName: javaScriptHandlerName,
       callback: (args) => addJavaScriptHandlerCallback(args.first),
     );
-    if (!appendAppUserAgent) return; // 설정은 initialSettings로 이미 적용됨
+    // 전체 설정을 initialSettings로 넣으면 Android에서 당겨서 새로고침이 동작하지 않아 생성 후 적용한다.
+    if (!appendAppUserAgent) {
+      controller.setSettings(settings: _inAppWebViewSettings);
+      return;
+    }
     final defaultUA = await controller.evaluateJavascript(
       source: 'navigator.userAgent',
     );
