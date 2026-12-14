@@ -50,6 +50,11 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
     onReceivedError: (_, request, error) {
       if (request.isForMainFrame ?? true) {
         _pullToRefreshController?.endRefreshing();
+        if (showNetworkErrorView &&
+            _networkErrorTypes.contains(error.type) &&
+            mounted) {
+          setState(() => _networkError = true);
+        }
       }
       onReceivedError(request, error);
     },
@@ -76,7 +81,84 @@ abstract class BaseWebScreenState<T extends BaseWebScreen>
   Widget get inAppWebView =>
       applyUserAgentBeforeFirstLoad && appendAppUserAgent && !_userAgentReady
       ? const SizedBox.shrink()
-      : _inAppWebView;
+      : Stack(
+          children: [
+            _inAppWebView,
+            if (_networkError) Positioned.fill(child: networkErrorView),
+          ],
+        );
+
+  /// true면 네트워크 오류로 메인 페이지를 못 불러왔을 때 WebView 기본 오류 화면 대신 앱 안내 화면을 덮는다.
+  bool get showNetworkErrorView => true;
+  bool _networkError = false;
+
+  // 연결·서버 도달·보안 연결 실패만 안내 화면 대상. 사용자 취소, 외부 앱 scheme 등은 제외한다.
+  static final Set<WebResourceErrorType> _networkErrorTypes = {
+    WebResourceErrorType.HOST_LOOKUP,
+    WebResourceErrorType.CANNOT_CONNECT_TO_HOST,
+    WebResourceErrorType.CANNOT_LOAD_FROM_NETWORK,
+    WebResourceErrorType.CONNECTION_ABORTED,
+    WebResourceErrorType.NETWORK_CONNECTION_LOST,
+    WebResourceErrorType.NOT_CONNECTED_TO_INTERNET,
+    WebResourceErrorType.TIMEOUT,
+    WebResourceErrorType.SERVER_UNREACHABLE,
+    WebResourceErrorType.DATA_NOT_ALLOWED,
+    WebResourceErrorType.INTERNATIONAL_ROAMING_OFF,
+    WebResourceErrorType.RESET,
+    WebResourceErrorType.IO,
+    WebResourceErrorType.FAILED_SSL_HANDSHAKE,
+    WebResourceErrorType.SECURE_CONNECTION_FAILED,
+  };
+
+  /// 네트워크 오류 안내 화면. 프로젝트에서 override해 디자인을 바꿀 수 있다.
+  Widget get networkErrorView => ColoredBox(
+    color: Colors.white,
+    child: SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.wifi_off_rounded, size: 56, color: Colors.grey.shade500),
+              const SizedBox(height: 20),
+              const Text(
+                '페이지를 불러오지 못했습니다',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '네트워크 연결 상태를 확인한 뒤\n다시 시도해 주세요.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 15, color: Colors.grey.shade700),
+              ),
+              const SizedBox(height: 24),
+              OutlinedButton(
+                onPressed: retryAfterNetworkError,
+                child: const Text('다시 시도'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// 안내 화면을 닫고 다시 불러온다. 실패하면 onReceivedError에서 다시 표시된다.
+  Future<void> retryAfterNetworkError() async {
+    setState(() => _networkError = false);
+    final url = await _controller?.getUrl();
+    if (url == null || url.scheme == 'about' || url.scheme == 'data') {
+      await _controller?.loadUrl(urlRequest: initialUrlRequest);
+    } else {
+      await _controller?.reload();
+    }
+  }
 
   /// true면 첫 요청부터 앱 UA(기본UA/version=…/os=…/suffix)를 보낸다. 기본 false(기존: 생성 후 setSettings로 적용).
   /// 웹이 첫 페이지 요청의 UA로 앱을 식별하는 프로젝트에서 override한다.
