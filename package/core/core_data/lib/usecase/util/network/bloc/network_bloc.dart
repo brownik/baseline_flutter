@@ -145,12 +145,14 @@ class NetworkBloc extends BaseBloc<NetworkBlocEvent, NetworkBlocState> {
         removeListener = true;
       }
     } else if (result is Error) {
-      // RemoteConfig 실패 → 현재 inside 상태였다면 reset, 아니면 종료.
+      // RemoteConfig 실패 → 현재 inside 상태였다면 reset, 아니면 외부망으로 처리.
+      // 사내망 판단용 조회라 일반 사용자에게 오류 토스트를 띄우지 않는다 (스토어 리뷰 "RemoteConfig 경고창").
       if (state is NetworkInsideState ||
           AppConfig.currentServerName != 'baseServer') {
         resultState = NetworkResetState(serverName: 'baseServer');
       } else {
-        resultState = NetworkErrorState(error: result.error);
+        BaseLog.debugLog('NetworkBloc insideNetwork 조회 실패: ${result.error}');
+        resultState = NetworkOutsideState(serverName: state.serverName);
       }
       removeListener = true;
     } else {
