@@ -136,3 +136,4 @@
 - (2026-12-14) iOS Info.plist에 CFBundleLocalizations(ko) 추가. ko.lproj가 없는 앱(maeul-e, dobanjang)이 App Store에 언어 '영어'로만 표시됨(주간점검 지적).
 - (2026-12-14) 사내망(Inside) 상태에서 앱이 백그라운드일 때 들어오는 wifi 꺼짐 이벤트는 무시. 삼성 기기가 백그라운드 앱 네트워크를 끊어 카카오 로그인(Custom Tab) 복귀 전에 restartApp이 실행되고 로그인 결과가 사라짐(이관 전부터 있던 동작, 사내망에서만 발생).
 - (2026-12-14) 메인 프레임 네트워크 오류(연결 끊김, DNS, 시간 초과, SSL 실패 등) 시 WebView 기본 오류 페이지 대신 앱 안내 화면(다시 시도 버튼)을 덮음. showNetworkErrorView(기본 true)·networkErrorView로 프로젝트 조정 가능. 동구라미 온 '흰 화면' 리뷰 대응.
+- (2026-12-14) Crashlytics Run Script가 flutter build ipa의 Swift 패키지 경로(build/ios/SourcePackages)도 찾도록 수정. DerivedData를 지운 뒤 아카이브가 'Crashlytics/run: No such file'로 실패.
