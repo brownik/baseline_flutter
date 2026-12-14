@@ -12,6 +12,7 @@ import 'package:common_util/base_log.dart';
 import 'package:core_data/usecase/firebase/get_remote_config_use_case.dart';
 import 'package:core_data/usecase/util/network/register_network_use_case.dart';
 import 'package:core_data/usecase/util/network/un_register_network_use_case.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -81,6 +82,12 @@ class NetworkBloc extends BaseBloc<NetworkBlocEvent, NetworkBlocState> {
     if (!data.isWifi) {
       if (state is NetworkInsideState ||
           AppConfig.currentServerName != 'baseServer') {
+        // 백그라운드(카카오 로그인 Custom Tab, 카메라 등)에서는 기기가 앱 네트워크를 끊어 wifi 꺼짐으로 들어온다.
+        // 이때 재시작하면 로그인 결과 등을 잃으므로 무시한다 (포그라운드 복귀 후 이벤트로 다시 판단).
+        if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+          BaseLog.debugLog('NetworkBloc: 백그라운드 wifi 꺼짐 이벤트 무시');
+          return null;
+        }
         // restart 흐름 진입 → stream도 끊어 추가 native event/RemoteConfig 호출 차단.
         add(NetworkRemoveEvent());
         return NetworkResetState(serverName: 'baseServer');
