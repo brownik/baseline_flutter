@@ -52,3 +52,6 @@ app.*.map.json
 # Firebase 설정 파일: 프로젝트별로 Firebase 콘솔에서 받아 넣는다 (공개 저장소라 baseline은 포함하지 않음)
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+# 도구 작업 기록, 하위 앱 병합 충돌 방지용 lock 제외
+.bkit/
+pubspec.lock
