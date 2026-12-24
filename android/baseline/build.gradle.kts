@@ -85,7 +85,7 @@ dependencies {
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
     // Social
-    api("com.navercorp.nid:oauth:5.11.0")
+    api("com.navercorp.nid:oauth:5.11.2")
     api("com.kakao.sdk:v2-user:2.26.0")
     api("com.kakao.sdk:v2-share:2.26.0")
     api("com.kakao.sdk:v2-navi:2.26.0")
